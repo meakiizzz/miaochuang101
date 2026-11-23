@@ -2499,7 +2499,7 @@ const commerceCallbacks=new Map();
 const sendCommerce=(action,data={})=>parent.postMessage({channel:'miaochuang101',action,...data},'*');
 function commerceGate(kind,callback){const token=String(++bridgeSerial);commerceCallbacks.set(token,callback);sendCommerce('gate',{kind,tool:state.tool,params:{...draft().params},token});}
 function commerceDecorate(){
- q('.device > .commerce-membership-bar')?.remove();
+ qa('.commerce-membership-bar').forEach(bar=>bar.remove());
  const view=q('#aigc-view');
  if(state.page==='mine'&&state.workType!=='favorites'){
  const tabs=view.querySelector('.segmented');
@@ -2520,6 +2520,7 @@ function commerceDecorate(){
  const membershipBar=document.createElement('div');membershipBar.className='commerce-membership-bar';membershipBar.append(entry);const entryHost=view.querySelector('.hero')||view.querySelector('.screen-content');if(entryHost){entryHost.style.position='relative';entryHost.prepend(membershipBar);}
  }
  if(state.page==='mine'){
+ qa('.commerce-mine-banner').forEach(banner=>banner.remove());
  const banner=document.createElement('button');banner.className='commerce-mine-banner';
  const benefits=[['shopping-bag','视频带货','Hot'],['clapperboard','剧情带货','Hot'],['sparkles','一键成片',''],['layers','海量模板','更新中'],['zap','加速生成','']];
  banner.innerHTML='<span class="member-glow" aria-hidden="true"></span><span class="member-pro-emblem" aria-hidden="true"><span>妙创</span><b>PRO</b></span><span class="member-top"><span class="member-heading"><strong>妙创<span>PRO</span></strong>'+(commerce.member?'<span class="member-lead">我的妙豆 <em>'+commerce.balance+'</em></span>':'<span class="member-lead">开通会员，<br>解锁<span class="member-play-count"><span class="member-count-number">100+<svg class="member-count-underline" viewBox="0 0 60 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5.5C10 1.5 16 8 24 5S37 2.5 43 5 53 7 58 3.5" fill="none" stroke="#fff16a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>创作玩法</span></span>')+'</span><span class="member-cta">'+(commerce.member?'去充值':'立即开通')+'<span>↗</span></span></span><span class="member-benefits">'+benefits.map(([symbol,label,badge])=>'<span class="member-benefit"><span class="member-benefit-icon">'+icon(symbol)+'</span><span class="member-benefit-label">'+label+(badge?'<span class="member-hot">'+badge+'</span>':'')+'</span></span>').join('')+'</span>';
@@ -2571,7 +2572,7 @@ window.addEventListener('message',event=>{
   const style=document.createElement('style');style.textContent='html,body{margin:0!important;padding:0!important;width:390px!important;height:844px!important;overflow:hidden!important;background:white!important}#aigc-app-preview{margin:0!important;padding:0!important;width:390px!important;max-width:none!important}#aigc-app-preview .device{margin:0!important;width:390px!important;height:844px!important;border:0!important;border-radius:0!important;box-shadow:none!important}#aigc-app-preview #aigc-view{pointer-events:none!important}#aigc-app-preview .commerce-mine-banner{pointer-events:none!important}#aigc-app-preview .toolbar,#aigc-app-preview .sidebar{display:none!important}*,*:before,*:after{animation:none!important;transition:none!important}';document.head.append(style);
   return;
  }
- if(m.action==='state'){commerce=m.commerce;state.logged=!!commerce.bound;state.boundPhoneMasked=commerce.phone||'';render();}
+ if(m.action==='state'){commerce=m.commerce;state.logged=!!commerce.bound;state.boundPhoneMasked=commerce.phone||'';render();commerceDecorate();icons();}
  if(m.action==='grant'){const callback=commerceCallbacks.get(m.token);commerceCallbacks.delete(m.token);callback?.(m.fail);}
  if(m.action==='deny'){commerceCallbacks.delete(m.token);if(m.message)toast(m.message);}
  if(m.action==='preview')preview(m.value);
