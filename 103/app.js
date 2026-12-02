@@ -557,7 +557,7 @@
     state.subscriptionOrigin={page:'home'};
   }
   function campaignSubscription(){
-    return `<section class="page campaign-subscribe-page"><div class="campaign-media"><img src="${A('sales-video.jpg')}" alt="视频带货创作效果示例"></div>${button(icon('close'),'newcomer-close','campaign-close','aria-label="关闭订阅页，进入首页"')}<div class="campaign-offer"><div class="campaign-social"><span class="social-avatars" role="img" aria-label="创作者头像"><i></i><i></i><i></i></span><span>已有5,668位创作者抢先解锁AI创作</span></div><h1>500+灵感模板，让想法轻松成片</h1><p class="campaign-subtitle">1杯咖啡钱，解锁你的创作主场</p>${button('继续','pay-subscribe','primary subscription-buy')}<div class="subscription-agreement"><input type="checkbox" id="subscription-agreement" aria-label="同意会员服务协议" ${state.subscriptionAgreement===false?'':'checked'}><span><label for="subscription-agreement">支付即代表同意</label><button data-action="legal" data-title="用户服务协议">《用户服务协议》</button>和<button data-action="legal" data-title="付费会员服务协议">《付费会员服务协议》</button>，开通自动续费，${renewalNote('week').replace('，每期发放600妙豆','')}。</span></div>${button('恢复购买','restore','subscription-restore')}</div></section>`;
+    return `<section class="page campaign-subscribe-page"><div class="campaign-media"><img src="${A('sales-video.jpg')}" alt="视频带货创作效果示例"></div>${button(icon('close'),'newcomer-close','campaign-close','aria-label="关闭订阅页，进入首页"')}<div class="campaign-offer"><div class="campaign-social"><span class="social-avatars" role="img" aria-label="创作者头像"><i></i><i></i><i></i></span><span>已有5,668位创作者抢先解锁AI创作</span></div><h1>500+灵感模板，让想法轻松成片</h1><p class="campaign-subtitle">1杯咖啡钱，解锁你的创作主场</p>${button('继续 <span aria-hidden="true">›</span>','pay-subscribe','primary subscription-buy')}<div class="subscription-agreement"><input type="checkbox" id="subscription-agreement" aria-label="同意会员服务协议" ${state.subscriptionAgreement===false?'':'checked'}><span><label for="subscription-agreement">支付即代表同意</label><button data-action="legal" data-title="用户服务协议">《用户服务协议》</button>和<button data-action="legal" data-title="付费会员服务协议">《付费会员服务协议》</button>，开通自动续费，${renewalNote('week').replace('，每期发放600妙豆','')}。</span></div>${button('恢复购买','restore','subscription-restore')}</div></section>`;
   }
   function weeklyPriceSummary(price) {
     const original = subscriptionPlans.week.original;
@@ -780,7 +780,7 @@
     if(page==='subscribe'&&route.page!=='subscribe'&&route.page!=='recharge'){state.subscriptionOrigin={...route};state.subscriptionPlan=state.member?state.memberPlan:'week';subscriptionFeature='sales';showcase.progress=0;}
     clearInterval(writerTimer);overlay=null;
     if(push)history.push({...route});route={page,...data};render();if(!commercialPages.has(page)){const value=page==='editor'?'create:'+(Object.keys(toolMap).find(k=>toolMap[k]===data.type)||data.type):page==='detail'?'templatePreview:'+data.type:page;postBase('preview',{value});}
-    if (hasSubscriptionOffer() && !route.fromOnboarding && !state.purchasePending) startSubscriptionOffer();
+    if (hasSubscriptionOffer() && !route.fromOnboarding && state.retentionTriggerSource && !state.purchasePending) startSubscriptionOffer();
   }
   function setRoute(r){
     overlay = null;
@@ -807,8 +807,8 @@
     if(!force&&['editor','upload','sentence'].includes(route.page)&&draft(route.type||'sentence').dirty){
       modal('是否退出编辑？','退出后，所有编辑内容将不再保存。',[['继续编辑','dismiss','secondary'],['退出编辑','exit-edit','primary']]);return;
     }
-    if (route.page === 'subscribe' && canShowRetention()) {
-      route.retentionShown = true;
+    if (hasSubscriptionOffer() && !state.purchasePending &&
+        (route.fromOnboarding ? !route.retentionShown : !state.retentionTriggerSource)) {
       startSubscriptionOffer();
       return;
     }
@@ -831,6 +831,8 @@
   }
 
   function startSubscriptionOffer() {
+    route.retentionShown = true;
+    state.retentionTriggerSource ??= route.fromOnboarding ? 'onboarding' : 'in-app';
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) applyInAppOffer();
     else playInAppOffer(route.introPrice);
   }
@@ -951,6 +953,7 @@
     clearTimeout(toastTimer);
     $('#toast').classList.remove('show');
     route.retentionShown = true;
+    state.retentionTriggerSource ??= 'onboarding';
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (revisit || reducedMotion) {
       overlay = {kind: 'retention', revisit};
@@ -996,9 +999,10 @@
     app.inert = ['campaign-exit-offer', 'retention-transition', 'retention'].includes(overlay?.kind);
     const showOfferNote = hasSubscriptionOffer();
     $('#in-app-offer-review-note').hidden = !showOfferNote;
-    $('#in-app-offer-review-trigger').textContent = route.fromOnboarding
-      ? '自然量新人进入首周 ¥18 或 ¥28 的订阅页后，点击左上角关闭时播放横幅。'
-      : '自然量和非自然量进入首周 ¥18 或 ¥28 的端内订阅页时，自动播放横幅。';
+    $('#in-app-offer-review-note [data-offer-trigger="organic-newcomer"]').hidden = !route.fromOnboarding;
+    $('#in-app-offer-review-note [data-offer-trigger="triggered"]').hidden = !!route.fromOnboarding || state.retentionTriggerSource !== 'onboarding';
+    $('#in-app-offer-review-note [data-offer-trigger="untriggered"]').hidden = !!route.fromOnboarding || state.retentionTriggerSource === 'onboarding';
+    $('#in-app-offer-review-note [data-offer-trigger="current-visit"]').hidden = !!route.fromOnboarding || !!state.retentionTriggerSource;
     $('#retention-review-note').hidden = state.onboardingSource !== 'campaign' || ![18, 28].includes(route.introPrice) || !(route.page === 'onboarding' || route.fromOnboarding);
     $('#creation-review-note').hidden = route.page !== 'editor' || overlay?.kind === 'recharge';
     $('#subscription-review-note').hidden = route.page !== 'subscribe' || [18, 28].includes(route.introPrice);
@@ -1325,6 +1329,7 @@
       'organic-retention': 'organic',
       'campaign-retention': 'campaign',
       'campaign-app-subscribe': 'campaign',
+      'untriggered-app-subscribe': 'campaign',
       'expired-subscribe': 'expired',
       'recharge-page': 'insufficient',
       'recharge-drawer': 'insufficient',
@@ -1340,6 +1345,7 @@
         break;
       case 'organic-retention':
       case 'campaign-retention':
+      case 'untriggered-app-subscribe':
       case 'campaign-app-subscribe': {
         const introPrice = Number($('#retention-demo-price').value);
         state.subscriptionIntroPrice = introPrice;
@@ -1348,6 +1354,7 @@
           render();
           break;
         }
+        if (page === 'campaign-app-subscribe') state.retentionTriggerSource = 'onboarding';
         navigate('subscribe', {introPrice}, false);
         state.subscriptionOrigin = {page:'home'};
         break;

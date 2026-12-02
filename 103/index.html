@@ -21,7 +21,8 @@
       </section>
       <section class="sidebar-page-group" aria-labelledby="retention-heading">
         <h3 id="retention-heading">新增订阅挽留逻辑</h3>
-        <button type="button" data-iteration-page="campaign-app-subscribe" class="scene-button"><div><strong>端内订阅页挽留·全量</strong><small>进页自动播放红包与降价动效</small></div></button>
+        <button type="button" data-iteration-page="campaign-app-subscribe" class="scene-button"><div><strong>端内订阅页挽留·全量在新人流程触发过挽留</strong><small>每次进页自动播放挽留动效</small></div></button>
+        <button type="button" data-iteration-page="untriggered-app-subscribe" class="scene-button"><div><strong>端内订阅页挽留·全量在新人流程未触发挽留</strong><small>首次关页触发，后续进页自动播放</small></div></button>
         <button type="button" data-iteration-page="campaign-retention" class="scene-button"><div><strong>新人流程订阅页挽留·非自然量</strong><small>取消支付后关闭订阅页，弹出优惠</small></div></button>
         <button type="button" data-iteration-page="organic-retention" class="scene-button"><div><strong>新人流程订阅页挽留·自然量</strong><small>关闭订阅页时播放红包与降价动效</small></div></button>
         <label class="retention-demo-price">演示首周价 <select id="retention-demo-price"><option value="18">¥18</option><option value="28">¥28</option></select></label>
@@ -78,7 +79,11 @@
         </div>
         <div id="in-app-offer-review-note" class="flow-principle" hidden>
           <strong>订阅降价动效</strong>
-          <p><span id="in-app-offer-review-trigger"></span>红包出现后停留 1.5 秒，再飞入价格卡，首周价滚至 ¥9.9，后续 ¥68/周。</p>
+          <p data-offer-trigger="organic-newcomer" hidden>自然量新人进入首周 ¥18 或 ¥28 的订阅页后，点击左上角关闭时播放横幅。</p>
+          <p data-offer-trigger="triggered" hidden>自然量和非自然量用户在新人流程中触发过挽留后，每次进入首周 ¥18 或 ¥28 的端内订阅页时自动播放，直到订阅成功。</p>
+          <p data-offer-trigger="untriggered" hidden>自然量和非自然量用户在新人流程未触发过挽留时，第一次在首周 ¥18 或 ¥28 的端内订阅页点击左上角关闭才会触发。触发后，每次进入端内订阅页都会自动播放，直到订阅成功。</p>
+          <p>播放横幅后，红包停留 1.5 秒，再飞入价格卡，首周价滚至 ¥9.9，后续 ¥68/周。</p>
+          <p data-offer-trigger="current-visit" hidden>当前演示用户尚未触发挽留。点击左上角关闭体验。</p>
           <p>优惠生效后，点击「继续」按优惠价购买。取消 Apple 购买确认会回到订阅页，点击左上角关闭会退出。</p>
         </div>
         <div id="retention-review-note" class="flow-principle" hidden>
