@@ -1331,7 +1331,6 @@
       'campaign-retention': 'campaign',
       'campaign-app-subscribe': 'campaign',
       'untriggered-app-subscribe': 'campaign',
-      'expired-subscribe': 'expired',
       'recharge-page': 'insufficient',
       'recharge-drawer': 'insufficient',
       editor: 'insufficient',
@@ -1360,11 +1359,6 @@
         state.subscriptionOrigin = {page:'home'};
         break;
       }
-      case 'expired-subscribe':
-        state.autoRenew = false;
-        state.memberUntil = Date.now() - 1;
-        navigate('subscribe', {}, false);
-        break;
       case 'recharge-page':
         state.gift = 600;
         navigate('mine', {}, false);
@@ -1515,14 +1509,6 @@
       state.member=true;state.bound=true;state.weekPurchased=true;state.gift=600;state.memberUntil=Date.now()+7*86400000;
       add('member-banner-active','会员Banner','我的 · 已开通会员','完整展示我的页面：登录区、PRO妙豆余额600、去充值、作品分类、保存提示及作品空状态。',bannerPreview);
       add('subscribe-active','订阅与权益','订阅页 · 续订中','仅展示当前订阅；隐藏购买SKU、营销标题和购买底栏。',subscribe);
-      const activeUntil = state.memberUntil;
-      state.member = false;
-      state.autoRenew = false;
-      state.memberUntil = Date.now() - 1;
-      add('subscribe-expired','订阅与权益','订阅过期 · 重新订阅','订阅过期后，全量用户（自然量和非自然量）都调整卡片为当前样式。',subscribe);
-      state.member = true;
-      state.autoRenew = true;
-      state.memberUntil = activeUntil;
       add('subscription-comparison','订阅与权益','权益详情','普通用户与PRO权益对比，突出PRO列。',subscriptionComparisonPage);
       add('recharge','妙豆','妙豆充值 · 会员','六档SKU、加赠数量与百分比角标。',recharge);
       state.gift=0;state.rechargeReason='insufficient';state.rechargeUsage=200;
