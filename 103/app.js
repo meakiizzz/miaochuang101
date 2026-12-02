@@ -808,7 +808,7 @@
       modal('是否退出编辑？','退出后，所有编辑内容将不再保存。',[['继续编辑','dismiss','secondary'],['退出编辑','exit-edit','primary']]);return;
     }
     if (hasSubscriptionOffer() && !state.purchasePending &&
-        (route.fromOnboarding ? !route.retentionShown : !state.retentionTriggerSource)) {
+        (route.fromOnboarding ? !route.retentionShown : isCampaignFirstPurchase() && !state.retentionTriggerSource)) {
       startSubscriptionOffer();
       return;
     }
@@ -997,13 +997,14 @@
 
   function renderOverlay() {
     app.inert = ['campaign-exit-offer', 'retention-transition', 'retention'].includes(overlay?.kind);
-    const showOfferNote = hasSubscriptionOffer();
+    const isCampaign = state.onboardingSource === 'campaign';
+    const showOfferNote = hasSubscriptionOffer() && (route.fromOnboarding || state.retentionTriggerSource || isCampaign);
     $('#in-app-offer-review-note').hidden = !showOfferNote;
     $('#in-app-offer-review-note [data-offer-trigger="organic-newcomer"]').hidden = !route.fromOnboarding;
     $('#in-app-offer-review-note [data-offer-trigger="triggered"]').hidden = !!route.fromOnboarding || state.retentionTriggerSource !== 'onboarding';
-    $('#in-app-offer-review-note [data-offer-trigger="untriggered"]').hidden = !!route.fromOnboarding || state.retentionTriggerSource === 'onboarding';
-    $('#in-app-offer-review-note [data-offer-trigger="current-visit"]').hidden = !!route.fromOnboarding || !!state.retentionTriggerSource;
-    $('#retention-review-note').hidden = state.onboardingSource !== 'campaign' || ![18, 28].includes(route.introPrice) || !(route.page === 'onboarding' || route.fromOnboarding);
+    $('#in-app-offer-review-note [data-offer-trigger="untriggered"]').hidden = !!route.fromOnboarding || !isCampaign || state.retentionTriggerSource === 'onboarding';
+    $('#in-app-offer-review-note [data-offer-trigger="current-visit"]').hidden = !!route.fromOnboarding || !isCampaign || !!state.retentionTriggerSource;
+    $('#retention-review-note').hidden = !isCampaign || ![18, 28].includes(route.introPrice) || !(route.page === 'onboarding' || route.fromOnboarding);
     $('#creation-review-note').hidden = route.page !== 'editor' || overlay?.kind === 'recharge';
     $('#subscription-review-note').hidden = route.page !== 'subscribe' || [18, 28].includes(route.introPrice);
     $('#recharge-review-note').hidden = route.page !== 'recharge' && overlay?.kind !== 'recharge';
