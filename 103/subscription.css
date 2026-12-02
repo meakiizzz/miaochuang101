@@ -690,11 +690,11 @@
 .weekly-plan .weekly-return-price { position:relative; z-index:1; margin:0; color:#43342c; font-size:13px; font-weight:700; }
 .subscription-page .weekly-plan .weekly-saving-seal { opacity:.66; pointer-events:none; }
 .subscription-page .subscription-charge-note { color:#565960; }
-.subscription-page .page-foot .subscription-buy {
+.subscription-page .page-foot .subscription-buy, .retention-card .subscription-buy {
   border-radius:999px; min-height:52px; background:radial-gradient(ellipse at 50% 105%,#cba0ff 0,#8e4ffa 43%,#572bf2 84%);
   border:3px solid #5c2bf5; color:white; font-weight:800;
 }
-.subscription-page .subscription-buy span { margin-left:3px; font-size:22px; line-height:0; }
+.subscription-page .subscription-buy span, .retention-card .subscription-buy span { margin-left:3px; font-size:22px; line-height:0; }
 .subscription-page .subscription-scroll { background:#2c2c2e; }
 .subscription-page .subscription-showcase::after {
   background:linear-gradient(180deg,#100b2026 0%,transparent 35%,#211c20a8 78%,#2c2c2e 100%);
@@ -728,10 +728,9 @@
 .retention-price { margin:0 0 17px; padding:10px 8px; border:1px solid #e9e0e6; border-radius:21px; background:#fbf7fa; }
 .retention-charge { display:flex; align-items:baseline; justify-content:center; gap:6px; margin:0; color:#df321f; font-size:14px; font-weight:750; }
 .retention-charge > b { font-size:clamp(43px,14vw,59px); line-height:1.2; letter-spacing:-.075em; }
-.retention-card .retention-buy { width:100%; min-height:46px; border:1px solid #dc4e0e; border-radius:999px; background:#ffa678; color:#4b1a04; box-shadow:none; font-size:15px; font-weight:750; }
 .retention-terms { margin:11px 3px 0; text-align:left; color:#61565e; font-size:11px; line-height:1.55; }
-.retention-backdrop { position:absolute; inset:0; width:100%; height:100%; padding:0; background:transparent; border:0; }
-.retention-backdrop:focus-visible { outline:2px solid white; outline-offset:-4px; }
+.retention-backdrop { position:absolute; inset:0; }
+.retention-decline { display:block; margin:3px auto 0; min-height:44px; padding:0 13px; color:#fff; font-size:14px; font-weight:700; }
 
 .retention-transition { grid-template-columns:minmax(0,1fr); overflow:hidden; padding:0; }
 .retention-ribbon {

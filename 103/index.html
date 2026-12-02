@@ -22,7 +22,7 @@
       <section class="sidebar-page-group" aria-labelledby="retention-heading">
         <h3 id="retention-heading">新增订阅挽留逻辑</h3>
         <button type="button" data-iteration-page="campaign-app-subscribe" class="scene-button"><div><strong>端内订阅页挽留·全量</strong><small>进页自动播放红包与降价动效</small></div></button>
-        <button type="button" data-iteration-page="campaign-retention" class="scene-button"><div><strong>新人流程订阅页挽留·非自然量</strong><small>关闭订阅页时弹出优惠</small></div></button>
+        <button type="button" data-iteration-page="campaign-retention" class="scene-button"><div><strong>新人流程订阅页挽留·非自然量</strong><small>取消支付后关闭订阅页，弹出优惠</small></div></button>
         <button type="button" data-iteration-page="organic-retention" class="scene-button"><div><strong>新人流程订阅页挽留·自然量</strong><small>关闭订阅页时播放红包与降价动效</small></div></button>
         <label class="retention-demo-price">演示首周价 <select id="retention-demo-price"><option value="18">¥18</option><option value="28">¥28</option></select></label>
       </section>
@@ -83,8 +83,9 @@
         </div>
         <div id="retention-review-note" class="flow-principle" hidden>
           <strong>新人订阅挽留</strong>
-          <p>非自然量用户在新手引导的订阅页看到首周 ¥18 或 ¥28 且符合优惠资格时，点击左上角关闭会触发挽留。取消 Apple 购买确认只会回到订阅页。</p>
-          <p>斜向横幅先显示「超幸运！为你追加一次优惠」，再显示周会员当前首周价，数字从 ¥18 或 ¥28 滚到 ¥9.9。动效结束后弹出优惠卡，展示首周 ¥9.9 和后续 ¥68/周。点击弹窗外可继续退出。</p>
+          <p>非自然量用户在新人引导中拉起付费弹窗后选择取消，再关闭当前订阅页时触发挽留。仅首周 ¥18 或 ¥28 且符合优惠资格时触发。</p>
+          <p>斜向横幅先显示「超幸运！为你追加一次优惠」，再显示周会员当前首周价，数字从 ¥18 或 ¥28 滚到 ¥9.9。动效结束后弹出优惠卡，展示首周 ¥9.9 和后续 ¥68/周。</p>
+          <p>点击弹窗里的「继续」拉起支付。点击底部「放弃本次优惠」结束新人流程，进入主页。</p>
         </div>
         <div id="recharge-review-note" class="flow-principle" hidden>
           <strong>充值跑马灯</strong>

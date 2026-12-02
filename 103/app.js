@@ -970,7 +970,7 @@
   function retentionOverlay(revisit) {
     const offerPrice = weekIntroPrice.toFixed(1);
     return `<div class="overlay retention-overlay">
-      ${button('', 'retention-decline', 'retention-backdrop', 'aria-label="放弃本次优惠"')}
+      <div class="retention-backdrop" data-action="retention-decline" aria-hidden="true"></div>
       <div class="retention-wrap ${revisit ? 'retention-revisit' : ''}" role="dialog" aria-modal="true" aria-labelledby="retention-title">
         <div class="retention-social">
           <span class="retention-avatars" aria-hidden="true"><span class="social-avatars"><i></i><i></i><i></i></span></span>
@@ -981,12 +981,13 @@
           <div class="retention-price">
             <p class="retention-charge"><span>¥</span><b>${offerPrice}</b><span>首周会员</span></p>
           </div>
-          ${button('继续 &gt;','retention-buy','primary retention-buy')}
+          ${button('继续 <span aria-hidden="true">›</span>','retention-buy','primary subscription-buy')}
           <label class="subscription-agreement retention-terms" for="retention-agreement">
             <input type="checkbox" id="retention-agreement" ${state.subscriptionAgreement === false ? '' : 'checked'}>
             <span>支付即代表同意《用户服务协议》和《付费会员服务协议》，开通自动续费，${renewalNote('week', weekIntroPrice).replace('，每期发放600妙豆', '')}。</span>
           </label>
         </section>
+        ${button('放弃本次优惠','retention-decline','retention-decline')}
       </div>
     </div>`;
   }
@@ -1213,7 +1214,7 @@
       case 'newcomer-next':if((route.step||0)<3){route.step=(route.step||0)+1;render();}else finishNewcomer();break;
       case 'newcomer-prev':route.step=Math.max(0,(route.step||0)-1);render();break;
       case 'newcomer-close':
-        if (route.page === 'campaign-subscribe' && canShowRetention()) showRetention();
+        if (route.page === 'campaign-subscribe' && route.purchaseCancelled && canShowRetention()) showRetention();
         else { history=[]; navigate('home',{},false); }
         break;
       case 'subscribe':state.pending=null;navigate('subscribe');break;
@@ -1250,6 +1251,7 @@
         if (cancelled?.kind === 'pack' && state.rechargeReason === 'insufficient') showRecharge();
         log('用户取消支付，原编辑内容保留');
         if (cancelled?.kind === 'subscription' && cancelled.retention) { showRetention(true); break; }
+        if (cancelled?.kind === 'subscription' && route.page === 'campaign-subscribe') route.purchaseCancelled = true;
         toast('已取消支付');
         break;
       }
@@ -1429,7 +1431,7 @@
   });
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&overlay) {
-      if (overlay.kind === 'retention') $('[data-action="retention-decline"]', layers).click();
+      if (overlay.kind === 'retention') $('.retention-decline', layers).click();
       else closeOverlay();
     }
     if(event.key==='Enter'&&event.target.matches('[role="button"][data-action="upload"]'))requestPhoto(event.target.dataset.type);
