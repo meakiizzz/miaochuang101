@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="妙创 1.0.3 商业化独立交互原型，会员、妙豆与生成业务流程演示。">
+  <title>妙创 · 1.0.3 商业化原型</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="subscription.css">
+  <link rel="stylesheet" href="review-pages.css">
+</head>
+<body>
+  <aside class="review-sidebar">
+    <div class="project-brand"><span class="brand-symbol">✦</span><div><strong>妙创</strong><span>商业化交互原型</span></div><b>1.0.3</b></div>
+    <div class="scope-note">沿用 1.0.1 的 App 交互原型<br>所有购买均为演示，不发起真实支付</div>
+    <div class="sidebar-section"><h2>103 版本迭代</h2>
+      <section class="sidebar-page-group" aria-labelledby="subscription-sku-heading">
+        <h3 id="subscription-sku-heading">分渠道展示订阅页sku文案</h3>
+        <button type="button" data-iteration-page="organic-subscribe" class="scene-button"><div><strong>端内/新人流程订阅页·自然量+海外ip</strong><small>SKU 卡片展示首周与续费价</small></div></button>
+        <button type="button" data-iteration-page="expired-subscribe" class="scene-button"><div><strong>订阅过期 · 重新订阅</strong><small>到期后按 ¥68/周重新开通</small></div></button>
+      </section>
+      <section class="sidebar-page-group" aria-labelledby="retention-heading">
+        <h3 id="retention-heading">新增订阅挽留逻辑</h3>
+        <button type="button" data-iteration-page="campaign-app-subscribe" class="scene-button"><div><strong>端内订阅页挽留·全量</strong><small>进页自动播放红包与降价动效</small></div></button>
+        <button type="button" data-iteration-page="campaign-retention" class="scene-button"><div><strong>新人流程订阅页挽留·非自然量</strong><small>关闭订阅页时弹出优惠</small></div></button>
+        <button type="button" data-iteration-page="organic-retention" class="scene-button"><div><strong>新人流程订阅页挽留·自然量</strong><small>关闭订阅页时播放红包与降价动效</small></div></button>
+        <label class="retention-demo-price">演示首周价 <select id="retention-demo-price"><option value="18">¥18</option><option value="28">¥28</option></select></label>
+      </section>
+      <section class="sidebar-page-group" aria-labelledby="recharge-ticker-heading">
+        <h3 id="recharge-ticker-heading">新增跑马灯算力说明</h3>
+        <button type="button" data-iteration-page="recharge-page" class="scene-button"><div><strong>妙豆充值页</strong><small>充值说明跑马灯</small></div></button>
+        <button type="button" data-iteration-page="recharge-drawer" class="scene-button"><div><strong>妙豆不足弹窗</strong><small>弹窗内的充值说明跑马灯</small></div></button>
+      </section>
+      <section class="sidebar-page-group" aria-labelledby="creation-parameters-heading">
+        <h3 id="creation-parameters-heading">新增创作页参数说明</h3>
+        <button type="button" data-iteration-page="editor" class="scene-button"><div><strong>创作页</strong><small>参数说明、生成按钮与提交后去向</small></div></button>
+      </section>
+    </div>
+    <div class="sidebar-section"><h2>页面直达</h2><div class="quick-links single-link">
+      <button type="button" data-review-view="requirements" aria-controls="requirements-view">103 优化迭代</button>
+    </div></div>
+    <details class="demo-options"><summary>演示控制</summary>
+      <label class="control-check"><input id="demo-conflict" type="checkbox">绑定的手机号已有有效会员</label>
+      <label class="control-check"><input id="demo-fail" type="checkbox">下一个生成任务失败</label>
+      <label class="control-check"><input id="demo-submit-fail" type="checkbox">下次提交失败（不扣妙豆）</label>
+      <button data-control="expire">模拟会员到期</button><button data-control="renew">模拟当前套餐续费</button>
+      <button data-control="cancel-renew">取消自动续费（保留当期）</button>
+      <button data-control="week-history">模拟曾购买周会员</button>
+      <button data-control="refund">模拟会员订单退款</button><button data-control="packrefund">模拟妙豆包退款</button>
+      <button data-control="reset">重置全部演示</button>
+    </details>
+    <div class="pending-note">周会员：首周¥9.9，之后¥68/周，赠600妙豆。人数为模拟动效：5,668起，每2秒增加1–3位，上限7,188；展示素材为占位。生成暂为400妙豆/次。</div>
+  </aside>
+  <main class="review-main" data-review-view="prototype">
+    <section id="static-pages-view" class="static-pages-view" aria-label="1.0.3静态页面总览" hidden></section>
+      <section id="requirements-view" class="requirements-view" aria-label="103 优化迭代" hidden>
+      <div class="requirements-view-toolbar"><strong>103 · 优化迭代</strong><button data-review-view="prototype">返回交互原型</button></div>
+      <iframe src="01-文字需求.html" title="妙创 103 优化迭代"></iframe>
+    </section>
+    <div class="base-page-picker"><label>页面预览 <select id="content-page-select"><option>加载页面…</option></select></label></div><div class="review-heading"><div><span class="version-tag">1.0.3 / COMMERCIAL</span><h1 id="scene-name">非会员开始创作</h1><p id="scene-desc">可以先编辑内容；点击 AI 帮写或开始创作时判断会员。</p></div><button class="reset-button" data-control="reset">重置体验</button></div>
+    <div class="stage">
+      <section class="phone" aria-label="妙创手机原型">
+        <div class="statusbar"><b>9:41</b><div class="status-icons"><span>▂▄▆</span><span>◔</span><span class="battery"></span></div></div>
+        <div id="app" class="app"></div>
+        <div id="layers" class="layers"></div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <div class="home-indicator"></div>
+        <iframe id="content-base" src="base.html" sandbox="allow-scripts" title="1.0.0 最新页面与 1.0.3 会员入口"></iframe>
+      </section>
+      <aside class="flow-panel">
+        <div class="flow-panel-top"><span class="live-dot"></span>当前状态</div>
+        <div id="state-summary" class="state-summary"></div>
+        <div id="subscription-review-note" class="flow-principle" hidden>
+          <strong>周会员 SKU 价格展示</strong>
+          <p>自然量和海外 IP 的周会员卡片大字展示「¥9.9首周，后续¥68/周」。</p>
+          <p>首周 ¥9.9 直出跳过挽留。仅 ¥18 和 ¥28 档会判断挽留资格。</p>
+          <p>订阅过期后，全量用户（自然量和非自然量）都调整卡片为当前样式。</p>
+        </div>
+        <div id="in-app-offer-review-note" class="flow-principle" hidden>
+          <strong>订阅降价动效</strong>
+          <p><span id="in-app-offer-review-trigger"></span>红包出现后停留 1.5 秒，再飞入价格卡，首周价滚至 ¥9.9，后续 ¥68/周。</p>
+          <p>优惠生效后，点击「继续」按优惠价购买。取消 Apple 购买确认会回到订阅页，点击左上角关闭会退出。</p>
+        </div>
+        <div id="retention-review-note" class="flow-principle" hidden>
+          <strong>新人订阅挽留</strong>
+          <p>非自然量用户在新手引导的订阅页看到首周 ¥18 或 ¥28 且符合优惠资格时，点击左上角关闭会触发挽留。取消 Apple 购买确认只会回到订阅页。</p>
+          <p>斜向横幅先显示「超幸运！为你追加一次优惠」，再显示周会员当前首周价，数字从 ¥18 或 ¥28 滚到 ¥9.9。动效结束后弹出优惠卡，展示首周 ¥9.9 和后续 ¥68/周。点击弹窗外可继续退出。</p>
+        </div>
+        <div id="recharge-review-note" class="flow-principle" hidden>
+          <strong>充值跑马灯</strong>
+          <p id="recharge-review-copy"></p>
+          <p>妙豆充值页和妙豆不足弹窗均适用。仅对从未成功充值的用户展示，展示期间循环滚动。</p>
+          <p>首笔充值成功后，两个入口都不再展示。取消支付、支付失败或待确认时，仍按未成功充值处理。</p>
+        </div>
+        <div id="creation-review-note" class="flow-principle" hidden>
+          <strong>创作页参数说明</strong>
+          <p>外部卡片两行展示，第一行是参数名，第二行是选项值和四字文案。展开弹窗后展示完整的八字文案。模型仅有一个选项时，卡片直接展示当前模型。</p>
+          <p>模型 Seedance「旗舰模型 · 动作自然」，9:16「竖屏首选 · 适配手机」。480p「基础预览·灵感试拍」，720p「高清成片 · 细节真实」。</p>
+          <p>10 秒「黄金完播 · 推广首选」。15 秒在视频带货、剧情带货、探店视频展示「深度种草 · 卖点尽显」，在 AI 短剧、小说推文、文生视频、图生视频展示「深度叙事 · 细节尽显」。10 秒和 15 秒的外部文案取后四字。</p>
+          <p>新建视频默认选中 10 秒，复用同款模板除外，仍沿用素材时长。</p>
+          <p>视频带货、剧情带货底部按钮为「生成爆单视频」，探店视频为「生成引流视频」。</p>
+        </div>
+        <h2>本次操作路径</h2><ol id="flow-events" class="flow-events"></ol>
+      </aside>
+    </div>
+  </main>
+  <script src="subscription-media.js"></script>
+  <script src="creation-parameter-copy.js"></script>
+  <script src="app.js"></script>
+  <script src="static-pages.js"></script>
+  <script src="review-pages.js"></script>
+</body>
+</html>
