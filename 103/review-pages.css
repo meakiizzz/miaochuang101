@@ -41,6 +41,8 @@
 @media(max-width:700px){.static-pages-view{padding:20px 14px}.static-pages-header{align-items:flex-start;flex-direction:column}.static-page-grid{grid-template-columns:1fr}}
 
 .quick-links.single-link { grid-template-columns: 1fr; }
+.quick-page-link { padding: 10px 4px; border-radius: 8px; background: #faf8fc; color: #756b89; font-size: 11px; text-align: center; text-decoration: none; }
+.quick-page-link:hover { background: #f0ebfb; }
 
 .sidebar-page-group { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e9e6ef; }
 .sidebar-page-group h3 { margin: 0 10px 5px; font-size: 14px; font-weight: 650; line-height: 1.4; }
