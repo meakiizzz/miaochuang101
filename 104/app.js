@@ -714,8 +714,8 @@
     // Blank source tiers use the standard video rates, as confirmed by the user.
     const videoRates=[
       {name:'文生视频',input:'文生',durations:[5,10,15],rows:[['480p',150,300,450],['720p',200,400,600]]},
-      {name:'AI短剧',input:'文生',durations:[5,10,12,15],rows:[['480p',150,300,370,450],['720p',200,400,480,600]]},
-      {name:'AI 漫剧',note:'消耗量待确认'},
+      {name:'AI短片',input:'文生',durations:[5,10,12,15],rows:[['480p',150,300,370,450],['720p',200,400,480,600]]},
+      {name:'AI漫剧/短剧',note:'消耗量待确认'},
       {name:'小说推文',input:'文生',durations:[5,10,12,15],rows:[['480p',150,300,370,450],['720p',200,400,480,600]]},
       {name:'视频带货',input:'图生',durations:[5,8,10,15],rows:[['480p',150,240,300,450],['720p',200,320,400,600]]},
       {name:'剧情带货',input:'图生',durations:[5,10,15],rows:[['480p',150,300,450],['720p',200,400,600]]},
