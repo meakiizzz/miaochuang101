@@ -3278,7 +3278,12 @@ function commerceDecorate(){
 }
 const render100=render;render=function(){render100();commerceDecorate();icons()};
 const handle100=handle;handle=function(act,el){
- if(act==='ai') {if(state.tool!=='drama'&&!draft().images.some(Boolean))return toast('请先上传图片');return commerceGate('write',()=>handle100(act,el));}
+ if(act==='ai'){
+  const form=draft();
+  if(state.tool==='drama'&&!form.title.trim())return toast('请先输入标题');
+  if(state.tool!=='drama'&&!form.images.some(Boolean))return toast('请先上传图片');
+  return commerceGate('write',()=>handle100(act,el));
+ }
  return handle100(act,el);
 };
 const same100=same;same=function(){if(materialFirstTools.includes(cases[state.case].tool)){state.tool=cases[state.case].tool;return commerceGate('template',same100)}return same100()};
