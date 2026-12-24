@@ -112,7 +112,7 @@
     toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2600);
   }
   function draft(type) {
-    if(!drafts[type]) drafts[type]={image:'',prompt:'',params:{ratio:typeMap[type].image?'3:4':'9:16',duration:'10s',quality:'720p',model:typeMap[type].image?'GPT 生图':'Seedance'},keywords:[],dirty:false,item:type};
+    if(!drafts[type]) drafts[type]={image:'',prompt:'',params:{ratio:typeMap[type].image?'3:4':'9:16',duration:type==='drama'?'15s':'10s',quality:'720p',model:typeMap[type].image?'GPT 生图':'Seedance'},keywords:[],dirty:false,item:type};
     return drafts[type];
   }
   function ledger(title,change,type='',negative=false,task='') {
@@ -140,7 +140,7 @@
     route={page:'editor',type:'sales'};
     const d=draft('sales');d.image=A('product.jpg');d.prompt=typeMap.sales.prompt;
     if(['review','rating-invite','drama-landing','drama-editor','drama-works','drama-collection','drama-new-creation','drama-shortfall','insufficient','failure','expired','member','unbound','cancelled'].includes(name)) {
-      state.member=true;state.weekPurchased=true;state.memberUntil=Date.now()+7*86400000;state.bound=name!=='unbound';state.phone=state.bound?'19100009999':'';state.gift=600;state.paid=[{id:'PACK-DEMO',amount:name==='drama-shortfall'?600:3*GENERATE_USAGE}];
+      state.member=true;state.weekPurchased=true;state.memberUntil=Date.now()+7*86400000;state.bound=name!=='unbound';state.phone=state.bound?'19100009999':'';state.gift=600;state.paid=[{id:'PACK-DEMO',amount:3*GENERATE_USAGE}];
       ledger('会员赠送','+ 600 妙豆','周会员');ledger('妙豆充值','+ '+state.paid[0].amount.toLocaleString()+' 妙豆','妙豆包');
     }
     if(['organic','campaign'].includes(name)){state.onboardingSource=name;state.subscriptionOrigin={page:'home'};route={page:'onboarding',step:0};}
