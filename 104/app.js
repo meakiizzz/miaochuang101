@@ -715,6 +715,7 @@
     const videoRates=[
       {name:'文生视频',input:'文生',durations:[5,10,15],rows:[['480p',150,300,450],['720p',200,400,600]]},
       {name:'AI短剧',input:'文生',durations:[5,10,12,15],rows:[['480p',150,300,370,450],['720p',200,400,480,600]]},
+      {name:'AI 漫剧',note:'消耗量待确认'},
       {name:'小说推文',input:'文生',durations:[5,10,12,15],rows:[['480p',150,300,370,450],['720p',200,400,480,600]]},
       {name:'视频带货',input:'图生',durations:[5,8,10,15],rows:[['480p',150,240,300,450],['720p',200,320,400,600]]},
       {name:'剧情带货',input:'图生',durations:[5,10,15],rows:[['480p',150,300,450],['720p',200,400,600]]},
@@ -733,7 +734,7 @@
     return `<section class="page usage-page">${top('创作用量表')}<div class="scroll"><div class="content">
       <div class="usage-intro"><p>以下数值为单次生成消耗的妙豆数，任务提交成功时扣除。本页用量仅供参考，实际消耗以生成页面展示并扣取的妙豆数为准。</p></div>
       <h3 class="usage-group-title">视频创作</h3>
-      ${videoRates.map(item=>`<section class="usage-card"><header><h3>${item.name}</h3><span>Seedance · ${item.input}视频</span></header><table aria-label="${item.name}妙豆用量"><thead><tr><th>分辨率</th>${item.durations.map(d=>`<th>${d}秒</th>`).join('')}</tr></thead><tbody>${item.rows.map(([quality,...values])=>`<tr><th scope="row">${quality}</th>${values.map(tierCell).join('')}</tr>`).join('')}</tbody></table></section>`).join('')}
+      ${videoRates.map(item=>`<section class="usage-card"><header><h3>${item.name}</h3><span>${item.note || `Seedance · ${item.input}视频`}</span></header>${item.rows ? `<table aria-label="${item.name}妙豆用量"><thead><tr><th>分辨率</th>${item.durations.map(d=>`<th>${d}秒</th>`).join('')}</tr></thead><tbody>${item.rows.map(([quality,...values])=>`<tr><th scope="row">${quality}</th>${values.map(tierCell).join('')}</tr>`).join('')}</tbody></table>` : ''}</section>`).join('')}
       <h3 class="usage-group-title">图片与特效创作</h3>
       <section class="usage-fixed">${fixedRates.map(item=>`<div class="rate-row"><div><strong>${item.name}</strong><small>${item.model} · ${item.kind}生成</small></div><span>${item.beans} 妙豆／次</span></div>`).join('')}</section>
       <div class="rate-row"><div><strong>AI 帮写</strong><small>有效会员权益</small></div><span>不额外扣豆</span></div>
@@ -1399,7 +1400,13 @@
     $('#drama-works-review-note').hidden = page !== 'drama-works';
     $('#drama-collection-review-note').hidden = page !== 'drama-collection';
     $('#drama-new-creation-review-note').hidden = page !== 'drama-new-creation';
-    $('#prototype-flow-details').hidden = showRating || showDrama || Boolean(directPreview);
+    const showRates = page === 'rates';
+    $('#prototype-flow-details').hidden = showRating || showDrama || showRates || Boolean(directPreview);
+    if (showRates) {
+      postBase('rating-cancel');
+      navigate('rates');
+      return;
+    }
     if (directPreview) {
       if (!state.member || !state.bound) {
         seedScene(page);
