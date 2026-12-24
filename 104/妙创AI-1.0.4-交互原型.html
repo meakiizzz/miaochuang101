@@ -4111,15 +4111,19 @@ function updateDramaTitle(input){
  draft().title=title;
  q(&#x27;#drama-title-count&#x27;).textContent=chars.length+&#x27;/30&#x27;;
 }
+function dramaFirstEpisode(form,count){
+ if(count!==1)return 1;
+ const selected=form.tags[0];
+ return state.recreatingDrama||selected===undefined?(form.episodeStart??1):selected+1;
+}
 function dramaEpisodeHTML(form){
  const count=form.params.episodes;
  const custom=form.customEpisodes??!dramaEpisodePresets.includes(count);
  const series=form.dramaCollectionId?dramaCollectionEpisodes(form.dramaCollectionId):[];
- const first=state.recreatingDrama?(form.episodeStart??1):
-  series.length?dramaContinuationContext(series,count).firstEpisode:null;
- const range=first===null?&#x27;&#x27;:`生成第${count===1?first:first+&#x27;~&#x27;+(first+count-1)}集`;
+ const first=series.length?dramaContinuationContext(series,count).firstEpisode:dramaFirstEpisode(form,count);
+ const range=`生成第${count===1?first:first+&#x27;~&#x27;+(first+count-1)}集`;
  return `&lt;section class=&quot;drama-episodes&quot; aria-labelledby=&quot;drama-episodes-title&quot;&gt;
-  &lt;h3 class=&quot;field-label&quot; id=&quot;drama-episodes-title&quot;&gt;生成集数${range?`&lt;span class=&quot;drama-episode-range&quot;&gt;${range}&lt;/span&gt;`:&#x27;&#x27;}&lt;/h3&gt;
+  &lt;h3 class=&quot;field-label&quot; id=&quot;drama-episodes-title&quot;&gt;生成集数&lt;span class=&quot;drama-episode-range&quot;&gt;${range}&lt;/span&gt;&lt;/h3&gt;
   &lt;div class=&quot;drama-episode-grid&quot; role=&quot;group&quot; aria-labelledby=&quot;drama-episodes-title&quot;&gt;
    ${dramaEpisodePresets.map(n=&gt;`&lt;button type=&quot;button&quot; aria-pressed=&quot;${!custom&amp;&amp;count===n}&quot; data-act=&quot;drama-episode-preset&quot; data-count=&quot;${n}&quot;&gt;${n}集&lt;/button&gt;`).join(&#x27;&#x27;)}
    &lt;button type=&quot;button&quot; aria-haspopup=&quot;dialog&quot; aria-pressed=&quot;${custom}&quot; data-act=&quot;custom-drama-episodes&quot;${custom?` aria-label=&quot;编辑自定义集数，当前 ${count} 集&quot;`:&#x27;&#x27;}&gt;${custom?`${count}集&lt;span class=&quot;drama-episode-edit&quot; aria-hidden=&quot;true&quot;&gt;✎&lt;/span&gt;`:&#x27;自定义&#x27;}&lt;/button&gt;
@@ -4338,7 +4342,7 @@ function submitTask(){
  const count=drama?d.params.episodes:1,selectedEpisode=d.tags[0];
  const series=d.dramaCollectionId?dramaCollectionEpisodes(d.dramaCollectionId):[];
  const continuation=series.length?dramaContinuationContext(series,count):null;
- const firstEpisode=continuation?.firstEpisode??(count===1?((state.recreatingDrama||selectedEpisode===undefined)?(d.episodeStart??1):selectedEpisode+1):1);
+ const firstEpisode=continuation?.firstEpisode??(drama?dramaFirstEpisode(d,count):1);
  const title=drama?(d.title.trim()||(selectedEpisode===undefined?&#x27;未命名短剧&#x27;:dramaEpisodeSeriesTitle)):undefined;
  const pendingWorks=Array.from({length:count},(_,i)=&gt;({
   id:id+i,progressStartedAt:now,template:d.template,tool,
@@ -5214,7 +5218,7 @@ document.addEventListener(&#x27;scroll&#x27;,e=&gt;{const rail=e.target;if(!rail
           <h3>新增项</h3>
           <ul>
             <li><b>漫剧/短剧标题</b>　最多 30 字。「立即复刻」自动带入标题。</li>
-            <li><b>生成集数</b>　默认 1 集。支持预设和自定义，自定义限 1–40 集整数。</li>
+            <li><b>生成集数</b>　默认 1 集。支持预设和自定义，自定义限 1–40 集整数。标题行右侧始终以灰字显示本次生成的集号或范围。</li>
             <li><b>妙豆不足</b>　点击「生成精彩剧情」时，按选定集数校验余额。<br>
               余额只够部分集数（如选 10 集、只够 3 集），弹出「当前可做3集」，可点「确认生成」或「去充值妙豆」。确认后，只提交这 3 集并扣除对应妙豆。<br>
               余额连 1 集都不够，直接进入充值。</li>

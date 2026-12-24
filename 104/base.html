@@ -2843,15 +2843,19 @@ function updateDramaTitle(input){
  draft().title=title;
  q('#drama-title-count').textContent=chars.length+'/30';
 }
+function dramaFirstEpisode(form,count){
+ if(count!==1)return 1;
+ const selected=form.tags[0];
+ return state.recreatingDrama||selected===undefined?(form.episodeStart??1):selected+1;
+}
 function dramaEpisodeHTML(form){
  const count=form.params.episodes;
  const custom=form.customEpisodes??!dramaEpisodePresets.includes(count);
  const series=form.dramaCollectionId?dramaCollectionEpisodes(form.dramaCollectionId):[];
- const first=state.recreatingDrama?(form.episodeStart??1):
-  series.length?dramaContinuationContext(series,count).firstEpisode:null;
- const range=first===null?'':`生成第${count===1?first:first+'~'+(first+count-1)}集`;
+ const first=series.length?dramaContinuationContext(series,count).firstEpisode:dramaFirstEpisode(form,count);
+ const range=`生成第${count===1?first:first+'~'+(first+count-1)}集`;
  return `<section class="drama-episodes" aria-labelledby="drama-episodes-title">
-  <h3 class="field-label" id="drama-episodes-title">生成集数${range?`<span class="drama-episode-range">${range}</span>`:''}</h3>
+  <h3 class="field-label" id="drama-episodes-title">生成集数<span class="drama-episode-range">${range}</span></h3>
   <div class="drama-episode-grid" role="group" aria-labelledby="drama-episodes-title">
    ${dramaEpisodePresets.map(n=>`<button type="button" aria-pressed="${!custom&&count===n}" data-act="drama-episode-preset" data-count="${n}">${n}集</button>`).join('')}
    <button type="button" aria-haspopup="dialog" aria-pressed="${custom}" data-act="custom-drama-episodes"${custom?` aria-label="编辑自定义集数，当前 ${count} 集"`:''}>${custom?`${count}集<span class="drama-episode-edit" aria-hidden="true">✎</span>`:'自定义'}</button>
@@ -3070,7 +3074,7 @@ function submitTask(){
  const count=drama?d.params.episodes:1,selectedEpisode=d.tags[0];
  const series=d.dramaCollectionId?dramaCollectionEpisodes(d.dramaCollectionId):[];
  const continuation=series.length?dramaContinuationContext(series,count):null;
- const firstEpisode=continuation?.firstEpisode??(count===1?((state.recreatingDrama||selectedEpisode===undefined)?(d.episodeStart??1):selectedEpisode+1):1);
+ const firstEpisode=continuation?.firstEpisode??(drama?dramaFirstEpisode(d,count):1);
  const title=drama?(d.title.trim()||(selectedEpisode===undefined?'未命名短剧':dramaEpisodeSeriesTitle)):undefined;
  const pendingWorks=Array.from({length:count},(_,i)=>({
   id:id+i,progressStartedAt:now,template:d.template,tool,
