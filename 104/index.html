@@ -7,7 +7,7 @@
   <title>妙创 · 1.0.6 交互需求原型</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="subscription.css">
-  <link rel="stylesheet" href="review-pages.css">
+  <link rel="stylesheet" href="review-pages.css?v=requirements106">
 </head>
 <body>
   <a class="prototype-latest-link" href="https://chatgpt.com/library?file_id=libfile_6aaea742a260819193f16fb6e343b304&amp;account_id=personal" target="_blank" rel="noopener">打开最新版</a>
@@ -53,19 +53,28 @@
       <aside class="flow-panel">
         <section id="rating-review-note" class="flow-principle" aria-labelledby="rating-requirements-title" hidden>
           <h2 id="rating-requirements-title">好评邀请</h2>
+          <h3>新增项</h3>
           <ul>
-            <li>生成完成页保存到相册成功后，「保存成功」Toast 消失 <b>0.5 秒</b>，请求 iOS 原生评分。</li>
-            <li>每位用户每天最多请求 <b>1 次</b>，实际展示由 iOS 决定。</li>
+            <li><b>iOS 原生评分</b>　同一用户每天最多请求一次，实际是否展示由 iOS 决定。</li>
+          </ul>
+          <h3>修改项</h3>
+          <ul>
+            <li><b>保存成功流程</b>　从生成完成页保存到相册成功后，等待「保存成功」Toast 消失，再延迟 0.5 秒请求评分。</li>
           </ul>
           <button type="button" class="reset-button" data-control="reset-rating">重置评分演示</button>
         </section>
         <section id="drama-review-note" class="flow-principle" aria-labelledby="drama-requirements-title" hidden>
           <h2 id="drama-requirements-title">漫剧承接</h2>
+          <h3>新增项</h3>
           <ul>
-            <li><b>默认选中</b>　接入创意 ID，创作 Tab 新增漫剧列表。通过漫剧创意 ID 进入的用户默认选中「爆款漫剧」，其他用户默认选中「热门同款」。</li>
-            <li><b>首页入口</b>　通过漫剧创意 ID 进入时，首页右侧「剧情带货」卡片改为「AI漫剧/短剧」，点击进入对应创作页。</li>
-            <li><b>卡片点击</b>　点击「？」展示预估收益说明。点击卡片其他区域（含「立即复刻」），直接进入 AI 短剧创作页并带入对应剧情。</li>
-            <li>卡片右上角展示热度，当前数字为演示数据。</li>
+            <li><b>爆款漫剧列表</b>　创作 Tab 新增「爆款漫剧」。卡片展示带片名的封面、剧名、题材、预估收益、题材亮点和热度，热度为演示数据。</li>
+            <li><b>收益说明</b>　点击预估收益旁的「？」查看说明。点击卡片其他区域或「立即复刻」，进入「AI漫剧/短剧」创作页并带入标题和剧本。</li>
+          </ul>
+          <h3>修改项</h3>
+          <ul>
+            <li><b>创作首页分区</b>　原推荐列表归入「热门同款」，列表内容沿用。当前选中的分区显示下划线和小星星。</li>
+            <li><b>创意 ID 承接</b>　通过漫剧创意 ID 进入时默认选中「爆款漫剧」，其他入口默认选中「热门同款」。</li>
+            <li><b>首页右侧入口</b>　漫剧创意 ID 用户看到「AI漫剧/短剧」及《权臣执心》无字海报，点击进入创作页。其他用户继续看到「剧情带货」。</li>
           </ul>
           <button type="button" class="reset-button" data-control="demo-drama-shortfall">演示妙豆不足</button>
         </section>
@@ -90,26 +99,41 @@
         </section>
         <section id="drama-works-review-note" class="flow-principle" aria-labelledby="drama-works-requirements-title" hidden>
           <h2 id="drama-works-requirements-title">我的-漫剧/短剧</h2>
+          <h3>新增项</h3>
           <ul>
-            <li><b>合集卡片</b>　取第一集剧本文案作为故事梗概，视频风格和已创作集数以标签并排展示，按最近更新时间从新到旧排列。合集内有分集排队或生成时，右上角以蓝色动效显示「生成中…」。任务结束后恢复显示更新时间。</li>
-            <li><b>继续创作</b>　自动带入合集标题并置灰，沿用原视频风格，点击提示「继续创作时，视频风格不可修改~」。创意剧本留空，可手填或用 AI 帮写。集数可选，右侧灰字实时显示生成范围，如「生成第6~8集」。</li>
-            <li><b>续创逻辑</b>　AI 帮写和提交生成时，在后台传入上集剧情及下一集集号，按所选集数续写。提示词不展示给用户。</li>
-            <li><b>人物与场景一致性</b>　复用前作的角色和场景参考，延续人物外貌、关系和服饰，保持同一场景的布局、陈设及画风一致。</li>
+            <li><b>漫剧/短剧分类</b>　「我的」新增「漫剧/短剧」分类，同一部剧的分集归入同一个合集。点击合集卡片进入分集页。</li>
+            <li><b>合集信息</b>　显示剧名、带片名的封面、第一集剧情简介、视频风格和「已创作 X 集」。简介最多两行，超出显示省略号，已创作集数只统计生成成功的分集。</li>
+            <li><b>更新时间</b>　按最新更新倒序排列。右上角显示「更新于昨天」「更新于08/11」等。合集有分集排队或生成时，显示蓝色「生成中…」动效，任务结束后恢复更新时间。</li>
+            <li><b>继续创作</b>　卡片底部提供「继续创作」入口。从该入口进入时自动带入并锁定合集标题和视频风格。点击风格提示「继续创作时，视频风格不可修改~」。</li>
+            <li><b>续创剧本与集数</b>　创意剧本留空，可手写或用 AI 帮写。集数可选，右侧实时显示集号或范围。后台续写时承接上集剧情，复用角色和场景参考，保持人物与场景一致，提示词仅供生成使用。</li>
+          </ul>
+          <h3>修改项</h3>
+          <ul>
+            <li><b>作品列表展示</b>　「漫剧/短剧」一级列表改用横向合集卡片。原三列分集列表移到合集详情页。</li>
           </ul>
         </section>
         <section id="drama-collection-review-note" class="flow-principle" aria-labelledby="drama-collection-requirements-title" hidden>
           <h2 id="drama-collection-requirements-title">我的-漫剧/短剧-作品合集页</h2>
+          <h3>新增项</h3>
           <ul>
-            <li>右上角显示「已创作 X 集」，只统计生成成功的分集。分集封面左下角显示集号。</li>
-            <li>分集列表上方沿用上级页面的 7 天保留提示。</li>
-            <li>点击底部「继续创作」，进入创作页并带入合集标题，创意剧本留空。</li>
+            <li><b>已创作集数</b>　顶部显示合集标题，右上角显示「已创作 X 集」，只统计生成成功的分集。</li>
+            <li><b>保留时效提示</b>　分集列表上方复用上级页面的提示「作品将为您储存7天，请及时下载保存」。</li>
+            <li><b>继续创作入口</b>　页面底部悬浮「继续创作 →」，进入续创页时沿用标题和视频风格，剧本留空，集数可选。</li>
+          </ul>
+          <h3>修改项</h3>
+          <ul>
+            <li><b>分集展示</b>　沿用三列分集卡片，按集号从小到大排列。封面左下角原剧名位置改为集号，右上角保留视频图标。</li>
           </ul>
         </section>
         <section id="drama-new-creation-review-note" class="flow-principle" aria-labelledby="drama-new-creation-requirements-title" hidden>
           <h2 id="drama-new-creation-requirements-title">新建创作入口</h2>
+          <h3>新增项</h3>
           <ul>
-            <li>点击底部「＋」打开新建创作弹层，在「剧情带货」下方展示「AI漫剧/短剧」。</li>
-            <li>点击「AI漫剧/短剧」进入创作页。</li>
+            <li><b>AI漫剧/短剧入口</b>　点击新卡片直接进入「AI漫剧/短剧」创作页。</li>
+          </ul>
+          <h3>修改项</h3>
+          <ul>
+            <li><b>新建创作弹层</b>　底部「＋」打开弹层，卡片顺序为「视频带货」「剧情带货」「AI漫剧/短剧」。新增入口放在最下方。</li>
           </ul>
         </section>
         <div id="prototype-flow-details">

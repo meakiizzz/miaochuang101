@@ -53,7 +53,7 @@
   border-top: 0;
 }
 #rating-review-note h2, #drama-review-note h2, #drama-editor-review-note h2, #drama-works-review-note h2, #drama-collection-review-note h2, #drama-new-creation-review-note h2 { margin: 0 0 10px; font-size: 15px; }
-#drama-editor-review-note h3 { margin: 12px 0 6px; font-size: 13px; color: #463654; }
+:is(#rating-review-note, #drama-review-note, #drama-editor-review-note, #drama-works-review-note, #drama-collection-review-note, #drama-new-creation-review-note) > h3 { margin: 12px 0 6px; font-size: 13px; color: #463654; }
 #rating-review-note ul, #drama-review-note ul, #drama-editor-review-note ul, #drama-works-review-note ul, #drama-collection-review-note ul, #drama-new-creation-review-note ul { margin: 0 0 14px; padding-left: 16px; }
 #rating-review-note li, #drama-review-note li, #drama-editor-review-note li, #drama-works-review-note li, #drama-collection-review-note li, #drama-new-creation-review-note li { margin: 6px 0; font-size: 12px; line-height: 1.6; color: #665b74; }
 
