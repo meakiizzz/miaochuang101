@@ -3215,7 +3215,8 @@ function miaoUsage(type,params={}) {
  if(Object.hasOwn(fixed,type))return fixed[type];
  const seconds=parseInt(params.duration)||5,quality=params.quality==='480p'?'480p':'720p';
  const rates=type==='fun'?{5:150,8:240,10:300,12:370}:quality==='480p'?{5:150,8:240,10:300,12:370,15:450}:{5:200,8:320,10:400,12:480,15:600};
- return rates[seconds]??rates[5];
+ const episodeSurcharge=type==='drama'&&params.episodes!=null?40:0;
+ return (rates[seconds]??rates[5])+episodeSurcharge;
 }
 let commerce={member:false,bound:false,balance:0},bridgeSerial=0;
 const commerceCallbacks=new Map();
