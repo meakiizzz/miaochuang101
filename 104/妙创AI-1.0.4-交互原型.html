@@ -4115,7 +4115,8 @@ function dramaEpisodeHTML(form){
  const count=form.params.episodes;
  const custom=form.customEpisodes??!dramaEpisodePresets.includes(count);
  const series=form.dramaCollectionId?dramaCollectionEpisodes(form.dramaCollectionId):[];
- const first=series.length?dramaContinuationContext(series,count).firstEpisode:null;
+ const first=state.recreatingDrama?(form.episodeStart??1):
+  series.length?dramaContinuationContext(series,count).firstEpisode:null;
  const range=first===null?&#x27;&#x27;:`生成第${count===1?first:first+&#x27;-&#x27;+(first+count-1)}集`;
  return `&lt;section class=&quot;drama-episodes&quot; aria-labelledby=&quot;drama-episodes-title&quot;&gt;
   &lt;h3 class=&quot;field-label&quot; id=&quot;drama-episodes-title&quot;&gt;生成集数${range?`&lt;span class=&quot;drama-episode-range&quot;&gt;${range}&lt;/span&gt;`:&#x27;&#x27;}&lt;/h3&gt;
@@ -5221,7 +5222,7 @@ document.addEventListener(&#x27;scroll&#x27;,e=&gt;{const rail=e.target;if(!rail
           <h3>修改项</h3>
           <ul>
             <li><b>创意剧本</b>　原「创意描述」改名。标签改为《权臣执心》第 1–10 集，选中后替换标题和整段剧本。</li>
-            <li><b>再次创作</b>　从分集成片页进入时，标题置灰，沿用原视频风格，仅生成当前分集。点击风格提示「再次创作时，视频风格不可修改~」，点击集数提示「再次创作时，仅支持生成当前集数~」。</li>
+            <li><b>再次创作</b>　从分集成片页进入时，标题置灰，沿用原视频风格，仅生成当前分集，集数右侧以灰字显示「生成第 X 集」。点击风格提示「再次创作时，视频风格不可修改~」，点击集数提示「再次创作时，仅支持生成当前集数~」。</li>
             <li><b>视频风格</b>　原 6 个风格标签移至独立风格卡片区，单选，默认「3D国创」。</li>
             <li><b>AI 帮写</b>　点击「采用」，同时填入生成的标题和剧本。</li>
             <li><b>生成参数与按钮</b>　「时长」改为「单集时长」，「开始创作」改为「生成精彩剧情」。</li>
