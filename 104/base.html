@@ -2849,7 +2849,7 @@ function dramaEpisodeHTML(form){
  const series=form.dramaCollectionId?dramaCollectionEpisodes(form.dramaCollectionId):[];
  const first=state.recreatingDrama?(form.episodeStart??1):
   series.length?dramaContinuationContext(series,count).firstEpisode:null;
- const range=first===null?'':`生成第${count===1?first:first+'-'+(first+count-1)}集`;
+ const range=first===null?'':`生成第${count===1?first:first+'~'+(first+count-1)}集`;
  return `<section class="drama-episodes" aria-labelledby="drama-episodes-title">
   <h3 class="field-label" id="drama-episodes-title">生成集数${range?`<span class="drama-episode-range">${range}</span>`:''}</h3>
   <div class="drama-episode-grid" role="group" aria-labelledby="drama-episodes-title">
