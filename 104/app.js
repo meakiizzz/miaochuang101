@@ -57,7 +57,8 @@
  if(Object.hasOwn(fixed,type))return fixed[type];
  const seconds=parseInt(params.duration)||5,quality=params.quality==='480p'?'480p':'720p';
  const rates=type==='fun'?{5:150,8:240,10:300,12:370}:quality==='480p'?{5:150,8:240,10:300,12:370,15:450}:{5:200,8:320,10:400,12:480,15:600};
- return rates[seconds]??rates[5];
+ const episodeSurcharge=type==='drama'&&params.episodes!=null?40:0;
+ return (rates[seconds]??rates[5])+episodeSurcharge;
 }
   const GENERATE_USAGE = 400; // 仅用于历史演示数据。实时生成按用量表计费。
   const usageFor=(type=route.type||'sales',params)=>miaoUsage(type,params||draft(type).params);
@@ -141,6 +142,10 @@
     const d=draft('sales');d.image=A('product.jpg');d.prompt=typeMap.sales.prompt;
     if(['review','rating-invite','drama-landing','drama-editor','drama-works','drama-collection','drama-new-creation','drama-shortfall','insufficient','failure','expired','member','unbound','cancelled'].includes(name)) {
       state.member=true;state.weekPurchased=true;state.memberUntil=Date.now()+7*86400000;state.bound=name!=='unbound';state.phone=state.bound?'19100009999':'';state.gift=600;state.paid=[{id:'PACK-DEMO',amount:3*GENERATE_USAGE}];
+      if(name==='drama-shortfall'){
+        const episodeUsage=miaoUsage('drama',{duration:15,quality:'720p',episodes:1});
+        state.paid[0].amount=3*episodeUsage-state.gift;
+      }
       ledger('会员赠送','+ 600 妙豆','周会员');ledger('妙豆充值','+ '+state.paid[0].amount.toLocaleString()+' 妙豆','妙豆包');
     }
     if(['organic','campaign'].includes(name)){state.onboardingSource=name;state.subscriptionOrigin={page:'home'};route={page:'onboarding',step:0};}
@@ -712,10 +717,12 @@
   function ratesPage() {
     // Source: supplied pricing screenshots, final bean-consumption column only.
     // Blank source tiers use the standard video rates, as confirmed by the user.
+    const clipDurations=[5,10,12,15];
+    const clipQualities=['480p','720p'];
     const videoRates=[
       {name:'文生视频',input:'文生',durations:[5,10,15],rows:[['480p',150,300,450],['720p',200,400,600]]},
-      {name:'AI短片',input:'文生',durations:[5,10,12,15],rows:[['480p',150,300,370,450],['720p',200,400,480,600]]},
-      {name:'AI漫剧/短剧',note:'消耗量待确认'},
+      {name:'AI短视频',input:'文生',durations:clipDurations,rows:clipQualities.map(quality=>[quality,...clipDurations.map(duration=>miaoUsage('drama',{quality,duration}))])},
+      {name:'AI漫剧/短剧',note:'Seedance · 妙豆／集',durations:clipDurations,rows:clipQualities.map(quality=>[quality,...clipDurations.map(duration=>miaoUsage('drama',{quality,duration,episodes:1}))])},
       {name:'小说推文',input:'文生',durations:[5,10,12,15],rows:[['480p',150,300,370,450],['720p',200,400,480,600]]},
       {name:'视频带货',input:'图生',durations:[5,8,10,15],rows:[['480p',150,240,300,450],['720p',200,320,400,600]]},
       {name:'剧情带货',input:'图生',durations:[5,10,15],rows:[['480p',150,300,450],['720p',200,400,600]]},
@@ -1555,13 +1562,13 @@
     if(baseReady)postBase('scene',command);else pendingBaseCommand=command;
   }
   function executeBridge(action){
-    const unitUsage=miaoUsage(action.tool,action.params);
     const drama=action.kind==='generate'&&action.tool==='drama';
     const episodes=drama?(action.params?.episodes??1):1;
     if(!Number.isInteger(episodes)||episodes<1||episodes>40){
       postBase('deny',{token:action.token,message:'请输入 1–40 的整数集数'});
       return;
     }
+    const unitUsage=miaoUsage(action.tool,drama?{...action.params,episodes}:action.params);
     const usage=unitUsage*episodes;
     if(action.kind==='template'&&!canAfford(usage)){postBase('deny',{token:action.token});openRecharge('insufficient',usage);return;}
     if(action.kind==='generate'){
