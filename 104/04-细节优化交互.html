@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>妙创 1.0.3 · 细节优化交互</title>
+<link rel="stylesheet" href="页面样式.css"><script>if (new URLSearchParams(location.search).has('embedded')) document.documentElement.classList.add('embedded');</script>
+<style>.embedded .top,.embedded .legacy-generation-entry{display:none}.embedded main{margin-top:20px}</style>
+<style>
+  .toolbar { align-items: center; }
+  .detail .notes { line-height: 1.65; }
+  .detail .notes h2 { font-size: 21px; }
+  .detail .notes li { margin: 7px 0; }
+  .detail .phone { min-height: 615px; background: #fbf9fd; }
+  .body { padding: 14px 17px 23px; }
+  .body h2, .sheet h2 { margin: 2px 0 10px; font-size: 21px; }
+  .body > p, .secondary-copy { font-size: 13px; color: #60566e; line-height: 1.5; }
+  .balance-box { margin: 12px 0 14px; background: #f0eaff; border-radius: 14px; padding: 13px; font-size: 13px; }
+  .balance-box b { color: #4c30b9; margin-left: 5px; font-size: 20px; }
+  .ticker { display: flex; align-items: center; min-width: 0; overflow: hidden; border-radius: 8px; background: #f0eaff; color: #4f3898; font-size: 12px; margin: 12px 0; padding: 7px 9px; gap: 6px; }
+  .ticker-window { min-width: 0; overflow: hidden; padding: 2px 0; }
+  .ticker-track { display: flex; width: max-content; white-space: nowrap; gap: 28px; }
+  .ticker-track span { padding-right: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ticker-track { animation: ticker 15s linear infinite; animation-delay: -1.4s; }
+    .ticker:hover .ticker-track, .ticker:focus .ticker-track { animation-play-state: paused; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track { display: block; width: auto; white-space: normal; }
+    .ticker-track [aria-hidden] { display: none; }
+  }
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 14px)); } }
+  .packs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 12px 0; }
+  .pack { background: white; border: 1px solid #e0d7ed; color: var(--ink); border-radius: 11px; text-align: left; padding: 10px; }
+  .pack b, .pack small { display: block; }
+  .pack b { font-size: 13px; margin-bottom: 3px; }
+  .pack small { color: var(--muted); }
+  .pack[aria-pressed="true"] { border-color: var(--violet); background: #f5f0ff; }
+  .choice-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 11px 0; }
+  .choice-bar button { color: #5034bb; border: 1px solid #ddd3ed; background: white; padding: 9px 11px; border-radius: 10px; }
+  .choice-bar button[aria-pressed="true"] { background: #eee7ff; border-color: #a994e6; }
+  .cover-pending { display: grid; place-items: center; height: 185px; margin: 6px 0 16px; border: 1px dashed #b9a6dc; border-radius: 17px; background: #f2edf8; color: #665478; font-size: 13px; text-align: center; }
+  .headline-price { margin: 14px 0 5px; display: flex; align-items: baseline; gap: 7px; font-weight: 750; }
+  .headline-price strong { font-size: 43px; line-height: 1; color: #4d30ba; letter-spacing: -.05em; }
+  .renew-line { margin: 7px 0 12px; color: #32244a; font-size: 17px; font-weight: 750; }
+  .creator .summary { display: grid; gap: 8px; margin-top: 16px; }
+  .parameter { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 51px; text-align: left; padding: 8px 11px; background: white; color: var(--ink); border: 1px solid #e9e0f2; border-radius: 11px; }
+  .parameter strong { font-size: 14px; color:#16181d; font-weight:750; }
+  .parameter small, .option small { color: var(--muted); font-size: 12px; }
+  .draft { border-radius: 12px; background: #f0ebf9; color: #655874; padding: 12px; font-size: 13px; line-height: 1.5; margin-top: 14px; }
+  .options { display: grid; gap: 8px; margin: 14px 0; }
+  .option { display: grid; gap: 4px; padding: 10px 12px; text-align: left; color: var(--ink); background: white; border: 1px solid #e0d7ec; border-radius: 10px; }
+  .option[aria-pressed="true"] { border-color: var(--violet); background: #f1ecff; }
+  .sheet-head { display: flex; gap: 12px; justify-content: space-between; align-items: center; }
+  .sheet-head .close { cursor: pointer; min-width: 37px; min-height: 37px; }
+  .notice { min-height: 23px; margin: 10px 0 0; color: #4d327e; font-size: 12px; }
+  .rebuy-tools { display: grid; gap: 6px; }
+  .rebuy-tools button { justify-self: start; }
+  .phone button.action { border: 0; }
+  .overlay:has(.parameter-sheet) { background:#171b226e; }
+  .parameter-sheet { border-radius:23px 23px 0 0; background:#fff; color:#16181d; padding:12px 17px 26px; }
+  .parameter-sheet::before { content:""; display:block; width:50px; height:4px; border-radius:8px; margin:0 auto 18px; background:#dee1eb; }
+  .parameter-sheet .options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .parameter-sheet .option { min-height:62px; text-align:center; align-content:center; background:#eef0f7; border:1.5px solid transparent; color:#272a30; }
+  .parameter-sheet .option:only-child { grid-column:1/-1; }
+  .parameter-sheet .option[aria-pressed="true"] { border-color:#582afa; background:#eee9ff; }
+</style>
+</head>
+<body><main>
+<nav class="top" aria-label="版本文档">
+  <a href="01-文字需求.html">优化迭代</a>
+  <a href="02-交互演示.html">原交互演示</a>
+  <a href="03-静态验收.html">静态验收</a>
+<a href="#detail-requirements">交互细节需求</a></nav>
+<header><h1>妙创 1.0.3 · 细节优化交互</h1><p class="lead">按顺序查看充值说明、订阅价格和创作参数。右侧是当前页面的对应需求。</p></header>
+<div class="toolbar" aria-label="演示场景">
+  <button type="button" data-view="recharge">1 · 充值妙豆</button>
+  <button type="button" data-view="subscription">2 · 订阅价格</button>
+  <button type="button" data-view="creator">3 · 创作参数</button>
+</div>
+<div class="demo detail"><div id="screen"></div><aside id="notes" class="notes"></aside></div>
+
+<div id="detail-requirements"><h2>交互细节需求</h2>
+<section id="spec-details-103" class="item">
+<h2>细节优化</h2>
+
+<h3>1. 充值妙豆的算力说明</h3>
+<ul>
+<li>充值页面与充值半屏弹窗均增加跑马灯。页面放在余额下方、档位上方，弹窗放在余额不足提示下方、档位上方。</li>
+<li>推荐文案「🚀 AI 生成需消耗云端算力，会员每周享专属妙豆礼包，不足可按需补充哦~」</li>
+<li>仅对从未成功充值的账号展示。首笔充值核验成功后，两处立即隐藏。取消、失败或待确认时保留，会员赠豆等非充值入账不影响展示。</li>
+<li>开启减少动态效果时，用可完整阅读的静态提示代替滚动。</li>
+</ul>
+<h3>2. 海外 IP 与自然量订阅价</h3>
+<ul>
+<li>两个入口都在购买按钮附近清楚展示「首周 ¥9.90，之后每周 ¥68 自动续订」。实际展示以 StoreKit 返回价格及首购资格为准，IP 归因与 Apple 商店所在地分别处理。</li>
+<li>正式图片待产品提供，演示暂用分入口占位图。自然量 ¥9.90 直出与此前 ¥18／¥28 挽留分组有重叠，上线前确认两个策略的命中范围及优先级。</li>
+</ul>
+<h3>3. 创作页参数说明</h3>
+<ul>
+<li>在模型、清晰度和时长的每个可选项下方加一行说明，解释能做什么、适合什么场景。点击选项后显示选中态，确认后更新创作页参数。</li>
+<li>Seedance「旗舰模型 · 动作自然」。</li>
+<li>720p「高清成片 · 细节真实」。</li>
+<li>10 秒「黄金完播 · 推广首选」。</li>
+<li>普通时长只为 10 秒和 15 秒配置说明。量产时按各玩法当前配置提供实际可选项和对应文案。</li>
+</ul>
+</section></div>
+</main>
+<script>
+(() => {
+  const screen = document.querySelector('#screen');
+  const notes = document.querySelector('#notes');
+  const tabs = [...document.querySelectorAll('[data-view]')];
+  const rechargeCopy = '🚀 AI 生成需消耗云端算力，会员每周享专属妙豆礼包，不足可按需补充哦~';
+  const packs = [
+    {name: '200 妙豆', price: '¥10', amount: 200}, {name: '600 妙豆', price: '¥30', amount: 600},
+    {name: '1,000 妙豆', price: '¥50', amount: 1000}, {name: '2,000 + 100 妙豆', price: '¥100', amount: 2100},
+    {name: '3,000 + 300 妙豆', price: '¥150', amount: 3300}, {name: '4,000 + 600 妙豆', price: '¥200', amount: 4600}
+  ];
+  const parameters = {
+    model: { label:'模型', options:[['Seedance','旗舰模型 · 动作自然','旗舰模型']] },
+    ratio: { label:'视频比例', options:[['9:16','竖屏首选 · 适配手机','竖屏首选']] },
+    quality: { label:'清晰度', options:[['480p','基础预览·灵感试拍','灵感试拍'],['720p','高清成片 · 细节真实','高清成片']] },
+    duration: { label:'时长', options:[['5 秒',''],['10 秒','黄金完播 · 推广首选','推广首选'],['15 秒','深度种草 · 卖点尽显','卖点尽显']] }
+  };
+  const descriptions = {
+    recharge: ['1 · 充值妙豆', [
+      '充值页与充值半屏弹窗共用一条提示。充值页放在余额下方、档位上方；弹窗放在余额不足提示下方、档位上方。',
+      '推荐文案「' + rechargeCopy + '」',
+      '按当前账号已成功充值记录判断。首笔购买核验成功后，两处立即隐藏；取消、失败、待确认期间仍保留。会员赠豆和其他非充值入账不影响展示。',
+      '点击「模拟成功充值」后切换两个入口，可验证隐藏规则。余额和交易仅在本次演示中模拟。'
+    ]],
+    subscription: ['2 · 海外 IP／自然量订阅价', [
+      '海外 IP 和自然量两个入口均需显著展示「首周 ¥9.90，之后每周 ¥68 自动续订」，完整价格与订阅按钮相邻。',
+      '原型按首购报价展示。实际价格和资格以 StoreKit 返回为准，海外 IP 可作为入口条件，Apple 商店所在地仍决定币种、商品及价格。',
+      '自然量 ¥9.90 直出与已有 ¥18／¥28 挽留实验的命中范围有重叠。正式开关及优先级待定，演示用独立入口预览本条。',
+      '海外 IP 和自然量图片先用占位图，等正式图片确认后替换。'
+    ]],
+    creator: ['3 · 创作参数说明', [
+      '模型、清晰度和时长的说明放在对应选择项下方。点击参数进入选择弹窗，明确选中状态，点「确定」后更新主行。原型参数用于演示，本次说明上线不改变各玩法可选规格。',
+      '模型说明写可用的表现能力；清晰度写画面差异和用途；时长写能容纳的信息量。',
+      '建议使用「高清成片 · 细节真实」及「黄金完播 · 推广首选」。实际可用能力以模型和玩法配置为准。'
+    ]]
+  };
+  const initialView = new URLSearchParams(location.search).get('view');
+  let view = Object.hasOwn(descriptions, initialView) ? initialView : 'recharge';
+  let entry = 'page';
+  let segment = 'organic';
+  let recharged = false;
+  let balance = 180;
+  let pack = 1;
+  let rechargeResult = '';
+  let overlay = null;
+  let draftChoice = 0;
+  let notice = '';
+  const selected = {model:0, ratio:0, quality:1, duration:1};
+
+  function button(label, action, cls = 'action', pressed) {
+    return '<button type="button" class="' + cls + '" data-action="' + action + '"' +
+      (pressed === undefined ? '' : ' aria-pressed="' + pressed + '"') + '>' + label + '</button>';
+  }
+  function phone(title, content, dialog = '') {
+    return '<div class="phone"><div class="status"><b>9:41</b><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div>' +
+      '<div class="nav"><span></span><b>' + title + '</b><span></span></div>' + content + dialog + '</div>';
+  }
+  function sheet(title, content, kind = '') {
+    return '<div class="overlay"><section class="sheet ' + kind + '" role="dialog" aria-label="' + title + '">' +
+      '<div class="sheet-head"><h2>' + title + '</h2><button class="close" type="button" data-action="close" aria-label="关闭">×</button></div>' + content + '</section></div>';
+  }
+  function ticker() {
+    if (recharged) return '';
+    return '<div class="ticker" tabindex="0"><div class="ticker-window"><div class="ticker-track"><span>' + rechargeCopy +
+      '</span><span aria-hidden="true">' + rechargeCopy + '</span></div></div></div>';
+  }
+  function rechargeBody() {
+    return ticker() + '<div class="packs">' + packs.map((item, i) => button('<b>' + item.name + '</b><small>' +
+      item.price + '</small>', 'pack-' + i, 'pack', i === pack)).join('') + '</div>' +
+      button('确认充值 ' + packs[pack].price, 'confirm') +
+      '<p class="notice" role="status">' + rechargeResult + '</p>';
+  }
+  function recharge() {
+    const controls = '<div class="choice-bar">' + button('充值页面','page','',entry === 'page') +
+      button('充值弹窗','drawer','',entry === 'drawer') + '</div>';
+    const total = '<div class="balance-box">当前余额 <b>' + balance + '</b> 妙豆</div>';
+    const reset = '<div class="rebuy-tools">' + button('重置为从未充值','reset','text-action') + '</div>';
+    const flow = '<div class="body"' + (overlay ? ' inert' : '') + '>' + controls + total +
+      (entry === 'page' ? rechargeBody() : '<p>本次生成所需妙豆余额不足。</p>' + button('打开充值弹窗','drawer') +
+      '<p class="notice" role="status">' + rechargeResult + '</p>') + reset + '</div>';
+    if (overlay === 'pay') {
+      return phone(entry === 'page' ? '妙豆充值' : '视频带货', flow, sheet('Apple 购买确认（演示）','<p>' +
+        packs[pack].name + ' · ' + packs[pack].price + '</p>' + button('模拟成功充值','paid') +
+        '<div class="choice-bar">' + button('模拟取消','cancel','') + button('模拟失败','failed','') +
+        button('模拟待确认','pending','') + '</div>'));
+    }
+    return phone(entry === 'page' ? '妙豆充值' : '视频带货', flow,
+      overlay === 'recharge' ? sheet('妙豆充值','<p>本次生成所需妙豆余额不足。</p>' + rechargeBody()) : '');
+  }
+  function subscription() {
+    return phone('妙创 PRO','<div class="body"' + (overlay ? ' inert' : '') + '><div class="choice-bar">' +
+      button('自然量','organic','',segment==='organic') + button('海外 IP','overseas','',segment==='overseas') +
+      '</div><div class="cover-pending">' + (segment==='organic'?'自然量':'海外 IP') +
+      '订阅素材 · 待替换</div><h2>开通 PRO 周会员</h2><p class="headline-price"><span>首周</span><strong>¥9.90</strong></p>' +
+      '<p class="renew-line">之后每周 ¥68 自动续订</p><p>每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p>' +
+      button('订阅周会员','subpay') + '<p class="legal">使用条款 · 隐私政策</p></div>',
+      overlay === 'subscription' ? sheet('Apple 购买确认（演示）','<p><strong>首周 ¥9.90</strong><br>之后每周 ¥68 自动续订</p>' +
+      button('关闭演示确认单','close')) : '');
+  }
+  function creator() {
+    const rows = Object.entries(parameters).map(([key, param]) => {
+      const [value, , shortCopy] = param.options[selected[key]];
+      const label = '<span><small>' + param.label + '</small><br><strong>' + value + '</strong>' +
+        (shortCopy ? ' · <small>' + shortCopy + '</small>' : '') + '</span>';
+      return key === 'model' && param.options.length === 1
+        ? '<div class="parameter">' + label + '</div>'
+        : button(label + '<span aria-hidden="true">›</span>', 'open-' + key, 'parameter');
+    }).join('');
+    const choices = overlay ? parameters[overlay].options.map(([name, description], i) =>
+      button('<strong>' + name + '</strong>' + (description ? '<small>' + description + '</small>' : ''), 'choice-' + i, 'option', i === draftChoice)
+    ).join('') : '';
+    return phone('视频带货', '<div class="body creator"' + (overlay ? ' inert' : '') + '><h2>创作参数</h2>' +
+      '<div class="draft">创意描述<br>用一段竖屏视频展示商品卖点与使用效果。</div>' +
+      '<div class="summary">' + rows + '</div><p class="notice" role="status">' + notice + '</p></div>',
+      overlay ? sheet('选择' + parameters[overlay].label,'<div class="options">' + choices + '</div>' + button('确定','apply'),'parameter-sheet') : '');
+  }
+  function render() {
+    for (const tab of tabs) {
+      const active = tab.dataset.view === view;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-pressed', active);
+    }
+    screen.innerHTML = {recharge,subscription,creator}[view]();
+    const [title, text] = descriptions[view];
+    notes.innerHTML = '<h2>' + title + '</h2><ul>' + text.map(line => '<li>' + line + '</li>').join('') + '</ul>';
+  }
+  function focusControl(action) {
+    const control = [...screen.querySelectorAll('button[data-action]')].find(
+      item => item.dataset.action === action && !item.closest('[inert]')
+    );
+    (control || screen.querySelector('.sheet button'))?.focus({preventScroll: true});
+  }
+  for (const tab of tabs) tab.addEventListener('click', () => {
+    view = tab.dataset.view;
+    overlay = null;
+    render();
+  });
+  screen.addEventListener('click', event => {
+    const action = event.target.closest('button')?.dataset.action;
+    if (!action) return;
+    let focus = action;
+    if (action.startsWith('pack-')) pack = Number(action.slice(5));
+    else if (action.startsWith('open-')) {
+      overlay = action.slice(5);
+      draftChoice = selected[overlay];
+    } else if (action.startsWith('choice-')) draftChoice = Number(action.slice(7));
+    else if (action === 'apply') {
+      focus = 'open-' + overlay;
+      selected[overlay] = draftChoice;
+      notice = '已选 ' + parameters[overlay].options[draftChoice][0];
+      overlay = null;
+    } else if (action === 'confirm') overlay = 'pay';
+    else if (action === 'paid') {
+      balance += packs[pack].amount;
+      recharged = true;
+      rechargeResult = '充值已到账，算力说明已隐藏。';
+      overlay = null;
+    } else if (['cancel','failed','pending'].includes(action) || (action === 'close' && overlay === 'pay')) {
+      rechargeResult = {cancel:'已取消充值。', failed:'充值失败，可重新选择。', pending:'充值待确认，到账后隐藏算力说明。'}[action] || '';
+      overlay = entry === 'drawer' ? 'recharge' : null;
+      focus = 'confirm';
+    } else if (action === 'drawer') {
+      entry = 'drawer';
+      overlay = 'recharge';
+    } else if (action === 'page') {
+      entry = 'page';
+      overlay = null;
+    } else if (action === 'reset') {
+      recharged = false;
+      balance = 180;
+      rechargeResult = '';
+      overlay = null;
+    } else if (['organic','overseas'].includes(action)) segment = action;
+    else if (action === 'subpay') overlay = 'subscription';
+    else if (action === 'close') {
+      focus = view === 'creator' ? 'open-' + overlay : view === 'subscription' ? 'subpay' : 'drawer';
+      overlay = null;
+    }
+    render();
+    focusControl(focus);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

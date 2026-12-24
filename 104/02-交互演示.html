@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>妙创 1.0.3 · 交互演示</title><link rel="stylesheet" href="页面样式.css"><script>if (new URLSearchParams(location.search).has('embedded')) document.documentElement.classList.add('embedded');</script>
+<style>.embedded .top,.embedded .legacy-generation-entry{display:none}.embedded main{margin-top:20px}</style><style>.purchase-spec{margin-top:28px;border-top:1px solid #dfd9ea;padding-top:14px}.purchase-spec summary{cursor:pointer;font-weight:700;color:#5034bb}.purchase-spec .item{margin-top:12px}.purchase-spec .item h2{font-size:17px}</style></head>
+<body><main class=""><nav class="top" aria-label="版本文档"><a href="04-细节优化交互.html">细节优化交互</a> <a href="01-文字需求.html">优化迭代</a> <a href="03-静态验收.html">静态验收</a><a href="#purchase-requirements">订阅挽留与提审需求</a></nav>
+<header><h1>妙创 1.0.3 · 交互演示</h1><p class="lead">选择来源和价格后，在手机画面上点击。</p></header>
+<div class="toolbar" aria-label="演示选项">
+<button type="button" class="active" data-mode="purchase" aria-pressed="true">103 · 订阅流程</button>
+<button class="legacy-generation-entry" type="button" data-mode="generation" aria-pressed="false">102 · 生成流程</button>
+<div id="purchase-options" class="toolbar-options">
+<label>来源<select id="route"><option value="organic">自然量</option><option value="campaign">非自然量</option><option value="unknown">归因未确定</option></select></label>
+<label>首周价<select id="price"><option value="9.9">¥9.9 直出</option><option value="18">¥18</option><option value="28">¥28</option></select></label>
+<label>优惠资格<select id="eligible"><option value="yes">可用</option><option value="unavailable">仅挽留商品不可用</option><option value="intro-ineligible">无首购资格</option></select></label></div>
+<div id="generation-options" class="toolbar-options" hidden>
+<label>作品时长<select id="duration"><option value="5">5 秒</option><option value="10" selected>10 秒</option><option value="15">15 秒</option></select></label>
+<label>已等分钟<input id="elapsed" type="number" min="0" max="180" step="0.1" value="2.7"></label></div>
+<button type="button" id="reset">重置演示</button></div>
+<style>.toolbar-options:not([hidden]) { display: flex; gap: 9px; flex-wrap: wrap; }</style>
+<p class="sim-only">Apple 购买、恢复和到账状态均为本地模拟。</p>
+<div class="demo"><div id="screen"></div><aside id="notes" class="notes"></aside></div>
+<details id="purchase-requirements" class="purchase-spec"><summary>订阅挽留与提审需求</summary>
+<section id="spec-organic" class="item"><h2>自然量订阅页</h2><ul><li>新人进入端内订阅页。演示支持首周 ¥9.9、¥18 和 ¥28，之后每周 ¥68 自动续订。首周价为 ¥18 或 ¥28 时才判断挽留资格，¥9.9 直出跳过挽留。</li><li>点击「继续」打开 Apple 购买确认。系统明确回传用户主动取消、确认单已关、首周价为 ¥18 或 ¥28 且用户符合优惠资格时，展示同一 ¥9.90 挽留弹窗。</li><li>左上角关闭直接进入首页。恢复购买沿用现有处理。系统失败、待确认或切后台分别按自身状态处理。</li></ul></section>
+<section id="spec-campaign" class="item"><h2>非自然量承接页</h2><ul><li>保留投放沉浸式承接样式和关闭入口。首购价与每周 ¥68 自动续订说明和购买按钮相邻，保留恢复购买。</li><li>首周价为 ¥18 或 ¥28 时，点击页面返回／关闭且符合资格则弹出优惠。¥9.9 直出按原路径退出。手势及系统返回是否统一拦截待定。点击「继续」照常打开 Apple 确认单，取消后暂按返回承接页演示。</li><li>归因未判定暂按自然量演示，本次流程内固定来源。正式归因口径及缺省逻辑待确认。</li></ul></section>
+<section id="spec-primary" class="item"><h2>原价购买确认</h2><ul><li>演示中的确认单为示意，实际界面由 Apple 提供。购买时选择当前首周价对应的商品，订单价必须与 App 披露一致。</li><li>主动取消、待确认、失败、已验证成功分别处理。自然量在 ¥18 或 ¥28 档主动取消且符合资格时进入优惠分支，非自然量主动取消回承接页。待确认期间避免再次发起购买。</li></ul></section>
+<section id="spec-retention18" class="item"><h2>¥18 档挽留优惠弹窗</h2><ul><li>原页面压暗，独立橙色优惠卡轻弹入场。标题突出额外优惠 ¥8.10，价格区展示「¥18 − ¥8.10 = ¥9.90」，显著展示之后每周 ¥68 自动续订。</li><li>动效约 250 毫秒，从出现起可选择「订阅周会员」或「放弃本次优惠」。只有点购买才发起 ¥9.90 商品的 Apple 确认。动效遵循减少动态效果设置。</li><li>每次流程最多一次为演示口径。建议同一账号本活动最多曝光一次，账号维度、频控周期待定。优惠资格无效或商品不可用，按原路径放行。自然量放弃后回原订阅页，非自然量继续退出至首页。</li></ul></section>
+<section id="spec-retention28" class="item"><h2>¥28 档挽留优惠弹窗</h2><ul><li>沿用同一弹窗，标题突出额外优惠 ¥18.10，价格区展示「¥28 − ¥18.10 = ¥9.90」。每周续费仍为 ¥68，CTA、退出、频控和资格逻辑与 ¥18 档一致。</li></ul></section>
+<section id="spec-offerpay" class="item"><h2>优惠购买确认</h2><ul><li>用户点击「订阅周会员」后，按 ¥9.90 首周、每周 ¥68 续费发起系统确认。取消或失败可回到已出现的弹窗，避免再次播放进场动效。主动放弃后从原路径退出。</li><li>既有 ¥18 和 ¥9.90 商品可在验证后复用。新增 ¥28 周商品，建议同组同权益，标准价 ¥68/周、首购优惠一周。沙盒分别检查新客可用、老客无资格、两档首购取消后 ¥9.90 可买，以及商品展示和实扣一致。</li></ul></section>
+<section id="spec-pending" class="item"><h2>购买确认中</h2><ul><li>交易待确认时展示状态及重新查询提示。真实权益以核验交易为准，待确认期间避免重复购买和发豆。无确认结果时允许离开页面，后续继续处理交易更新。</li></ul></section>
+<section id="spec-failed" class="item"><h2>购买失败</h2><ul><li>明确提示未完成，保留原订阅上下文。原价购买失败回原订阅页，优惠购买失败回优惠弹窗。失败分支本身不会触发挽留。</li></ul></section>
+<section id="spec-success" class="item"><h2>购买成功及后续去向</h2><ul><li>验证成功后开通周会员、按现有补查与去重规则发放权益。需要绑定手机号时先走现有绑定页，完成后新人进入首页。</li><li>记录来源、档位、触发、实际曝光、放弃、首购或优惠成交、续费与退款。按渠道观察每个进入订阅流程用户的净收入、第二周续订；实验和指标目标待定。</li></ul></section>
+<section id="spec-wall68" class="item"><h2>无首购资格</h2><ul><li>展示实际可买的 ¥68/周以及自动续订条款。关闭按原路径返回，跳过 ¥9.90 挽留。仅挽留商品不可用时保留原价购买路径。</li></ul></section>
+<section id="spec-bind" class="item"><h2>手机绑定衔接</h2><ul><li>需要绑定时衔接现有绑定流程，权益保留。静态页为状态示意，UI 按现有绑定页执行。</li></ul></section>
+<section id="spec-restore" class="item"><h2>恢复购买衔接</h2><ul><li>订阅页保留恢复购买入口。查询历史购买并核验归属，恢复不重复发豆。没有可恢复的购买时可以回原订阅页。</li></ul></section>
+<section id="spec-home" class="item"><h2>退出或购买后的首页</h2><ul><li>非自然量放弃优惠后继续原退出动作，新人默认进入首页。购买已验证且完成所需绑定后也进入首页。自然量放弃优惠先回订阅页。</li></ul></section>
+<section id="spec-release" class="item"><h2>提审与验收</h2><ul><li>提交 103 时说明自然量、非自然量、¥18 与 ¥28 路径，并给审核员可重复打开的演示入口。App 预购展示价格、App Store 确认单、交易及续订配置一致。</li><li>验收覆盖两来源的 ¥18／¥28 挽留，以及 ¥9.9 直出跳过挽留、正常购买、拒绝优惠、资格缺失、支付失败、待确认、恢复购买、成功及绑定去向。</li><li>计划验证用户能理解首周价和续费价，并能继续购买或明确退出。目标指标由产品与投放确认。</li></ul><a href="https://developer.apple.com/app-store/review/guidelines/">Apple 审核指南</a> · <a href="https://developer.apple.com/help/app-review/before-submitting-for-review/configure-in-app-purchases">沙盒提审说明</a></section></details>
+</main><template id="wall-organic-0"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div>
+    <div class="nav"><button type="button" class="close" data-action="exit" aria-label="关闭订阅页">×</button><span class="brand">妙创 PRO</span><button type="button" class="restore" data-action="restore">恢复购买</button></div>
+    <div class="hero"><small>视频带货</small><strong>一张商品图，<br>开启带货创作</strong></div>
+    <ul class="features"><li>视频带货</li><li>剧情带货</li><li>探店视频</li><li>写真大片</li></ul>
+    <div class="plan"><h2>解锁 100+ 创作玩法</h2><div class="pricing"><strong>PRO 周会员</strong><p><b>¥68</b> / 周</p><small>每周自动续订</small></div><p>每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p></div>
+    <div class="footer"><button type="button" class="action" data-action="primary">继续</button><p class="legal">使用条款 · 隐私政策</p><div class="home"></div></div></div></template><template id="primary-organic-0"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div>
+    <div class="nav"><span class="close">×</span><span class="brand">妙创 PRO</span><span class="restore">恢复购买</span></div>
+    <div class="hero"><small>视频带货</small><strong>一张商品图，<br>开启带货创作</strong></div>
+    <ul class="features"><li>视频带货</li><li>剧情带货</li><li>探店视频</li><li>写真大片</li></ul>
+    <div class="plan"><h2>解锁 100+ 创作玩法</h2><div class="pricing"><strong>PRO 周会员</strong><p><b>¥68</b> / 周</p><small>每周自动续订</small></div><p>每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p></div>
+    <div class="footer"><span class="action">继续</span><p class="legal">使用条款 · 隐私政策</p><div class="home"></div></div><div class="overlay"><section class="sheet" aria-label="Apple 购买确认示意">
+    <h2>Apple 购买确认（示意）</h2><p>妙创 PRO 周会员<br><strong>¥68 / 周</strong><br>每周自动续订</p>
+    <button type="button" class="action" data-action="success">模拟购买成功</button>
+    <button type="button" class="text-action" data-action="cancel">取消购买</button>
+    <button type="button" class="text-action" data-action="pending">模拟待确认</button>
+    <button type="button" class="text-action" data-action="failed">模拟失败</button>
+    </section></div></div></template><template id="wall-organic-18"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div>
+    <div class="nav"><button type="button" class="close" data-action="exit" aria-label="关闭订阅页">×</button><span class="brand">妙创 PRO</span><button type="button" class="restore" data-action="restore">恢复购买</button></div>
+    <div class="hero"><small>视频带货</small><strong>一张商品图，<br>开启带货创作</strong></div>
+    <ul class="features"><li>视频带货</li><li>剧情带货</li><li>探店视频</li><li>写真大片</li></ul>
+    <div class="plan"><h2>解锁 100+ 创作玩法</h2><div class="pricing"><strong>PRO 周会员</strong><p>首周 <b>¥18</b></p><small>之后每周 ¥68 自动续订</small></div><p>每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p></div>
+    <div class="footer"><button type="button" class="action" data-action="primary">继续</button><p class="legal">使用条款 · 隐私政策</p><div class="home"></div></div></div></template><template id="primary-organic-18"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div>
+    <div class="nav"><span class="close">×</span><span class="brand">妙创 PRO</span><span class="restore">恢复购买</span></div>
+    <div class="hero"><small>视频带货</small><strong>一张商品图，<br>开启带货创作</strong></div>
+    <ul class="features"><li>视频带货</li><li>剧情带货</li><li>探店视频</li><li>写真大片</li></ul>
+    <div class="plan"><h2>解锁 100+ 创作玩法</h2><div class="pricing"><strong>PRO 周会员</strong><p>首周 <b>¥18</b></p><small>之后每周 ¥68 自动续订</small></div><p>每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p></div>
+    <div class="footer"><span class="action">继续</span><p class="legal">使用条款 · 隐私政策</p><div class="home"></div></div><div class="overlay"><section class="sheet" aria-label="Apple 购买确认示意">
+    <h2>Apple 购买确认（示意）</h2><p>妙创 PRO 周会员<br><strong>首周 ¥18</strong><br>之后每周 ¥68 自动续订</p>
+    <button type="button" class="action" data-action="success">模拟购买成功</button>
+    <button type="button" class="text-action" data-action="cancel">取消购买</button>
+    <button type="button" class="text-action" data-action="pending">模拟待确认</button>
+    <button type="button" class="text-action" data-action="failed">模拟失败</button>
+    </section></div></div></template><template id="wall-organic-28"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div>
+    <div class="nav"><button type="button" class="close" data-action="exit" aria-label="关闭订阅页">×</button><span class="brand">妙创 PRO</span><button type="button" class="restore" data-action="restore">恢复购买</button></div>
+    <div class="hero"><small>视频带货</small><strong>一张商品图，<br>开启带货创作</strong></div>
+    <ul class="features"><li>视频带货</li><li>剧情带货</li><li>探店视频</li><li>写真大片</li></ul>
+    <div class="plan"><h2>解锁 100+ 创作玩法</h2><div class="pricing"><strong>PRO 周会员</strong><p>首周 <b>¥28</b></p><small>之后每周 ¥68 自动续订</small></div><p>每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p></div>
+    <div class="footer"><button type="button" class="action" data-action="primary">继续</button><p class="legal">使用条款 · 隐私政策</p><div class="home"></div></div></div></template><template id="primary-organic-28"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div>
+    <div class="nav"><span class="close">×</span><span class="brand">妙创 PRO</span><span class="restore">恢复购买</span></div>
+    <div class="hero"><small>视频带货</small><strong>一张商品图，<br>开启带货创作</strong></div>
+    <ul class="features"><li>视频带货</li><li>剧情带货</li><li>探店视频</li><li>写真大片</li></ul>
+    <div class="plan"><h2>解锁 100+ 创作玩法</h2><div class="pricing"><strong>PRO 周会员</strong><p>首周 <b>¥28</b></p><small>之后每周 ¥68 自动续订</small></div><p>每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p></div>
+    <div class="footer"><span class="action">继续</span><p class="legal">使用条款 · 隐私政策</p><div class="home"></div></div><div class="overlay"><section class="sheet" aria-label="Apple 购买确认示意">
+    <h2>Apple 购买确认（示意）</h2><p>妙创 PRO 周会员<br><strong>首周 ¥28</strong><br>之后每周 ¥68 自动续订</p>
+    <button type="button" class="action" data-action="success">模拟购买成功</button>
+    <button type="button" class="text-action" data-action="cancel">取消购买</button>
+    <button type="button" class="text-action" data-action="pending">模拟待确认</button>
+    <button type="button" class="text-action" data-action="failed">模拟失败</button>
+    </section></div></div></template><template id="offer-organic-18"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div>
+    <div class="nav"><span class="close">×</span><span class="brand">妙创 PRO</span><span class="restore">恢复购买</span></div>
+    <div class="hero"><small>视频带货</small><strong>一张商品图，<br>开启带货创作</strong></div>
+    <ul class="features"><li>视频带货</li><li>剧情带货</li><li>探店视频</li><li>写真大片</li></ul>
+    <div class="plan"><h2>解锁 100+ 创作玩法</h2><div class="pricing"><strong>PRO 周会员</strong><p>首周 <b>¥18</b></p><small>之后每周 ¥68 自动续订</small></div><p>每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p></div>
+    <div class="footer"><span class="action">继续</span><p class="legal">使用条款 · 隐私政策</p><div class="home"></div></div><div class="overlay"><div class="offer-wrap">
+      <p class="offer-kicker">妙创 PRO 创作会员</p>
+      <section class="offer" aria-label="周会员首周优惠">
+        <p class="offer-context">妙创新人专属加码优惠</p>
+        <h2>再送你 <strong>¥8.10</strong> 额外优惠</h2>
+        <div class="offer-price">
+          <div class="charge"><span>¥</span><strong>9.90</strong><span>首周会员</span></div>
+          <div class="calculation">
+            <div><span>原首周价</span><b>¥18</b></div><i>−</i>
+            <div><span>额外优惠</span><b>¥8.10</b></div><i>=</i>
+            <div><span>首周到手价</span><b>¥9.90</b></div>
+          </div>
+        </div>
+        <button type="button" class="action" data-action="offerpay">订阅周会员 ›</button>
+        <p class="offer-terms"><strong>之后每周 ¥68 自动续订</strong>，每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p>
+        <p class="legal">使用条款 · 隐私政策</p>
+      </section>
+      <button type="button" class="decline" data-action="decline">放弃本次优惠</button>
+    </div></div></div></template><template id="offerpay-organic-18"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div>
+    <div class="nav"><span class="close">×</span><span class="brand">妙创 PRO</span><span class="restore">恢复购买</span></div>
+    <div class="hero"><small>视频带货</small><strong>一张商品图，<br>开启带货创作</strong></div>
+    <ul class="features"><li>视频带货</li><li>剧情带货</li><li>探店视频</li><li>写真大片</li></ul>
+    <div class="plan"><h2>解锁 100+ 创作玩法</h2><div class="pricing"><strong>PRO 周会员</strong><p>首周 <b>¥18</b></p><small>之后每周 ¥68 自动续订</small></div><p>每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p></div>
+    <div class="footer"><span class="action">继续</span><p class="legal">使用条款 · 隐私政策</p><div class="home"></div></div><div class="overlay"><section class="sheet" aria-label="Apple 购买确认示意">
+    <h2>Apple 购买确认（示意）</h2><p>妙创 PRO 周会员<br><strong>首周 ¥9.90</strong><br>之后每周 ¥68 自动续订</p>
+    <button type="button" class="action" data-action="success">模拟购买成功</button>
+    <button type="button" class="text-action" data-action="cancel">取消购买</button>
+    <button type="button" class="text-action" data-action="pending">模拟待确认</button>
+    <button type="button" class="text-action" data-action="failed">模拟失败</button>
+    </section></div></div></template><template id="offer-organic-28"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div>
+    <div class="nav"><span class="close">×</span><span class="brand">妙创 PRO</span><span class="restore">恢复购买</span></div>
+    <div class="hero"><small>视频带货</small><strong>一张商品图，<br>开启带货创作</strong></div>
+    <ul class="features"><li>视频带货</li><li>剧情带货</li><li>探店视频</li><li>写真大片</li></ul>
+    <div class="plan"><h2>解锁 100+ 创作玩法</h2><div class="pricing"><strong>PRO 周会员</strong><p>首周 <b>¥28</b></p><small>之后每周 ¥68 自动续订</small></div><p>每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p></div>
+    <div class="footer"><span class="action">继续</span><p class="legal">使用条款 · 隐私政策</p><div class="home"></div></div><div class="overlay"><div class="offer-wrap">
+      <p class="offer-kicker">妙创 PRO 创作会员</p>
+      <section class="offer" aria-label="周会员首周优惠">
+        <p class="offer-context">妙创新人专属加码优惠</p>
+        <h2>再送你 <strong>¥18.10</strong> 额外优惠</h2>
+        <div class="offer-price">
+          <div class="charge"><span>¥</span><strong>9.90</strong><span>首周会员</span></div>
+          <div class="calculation">
+            <div><span>原首周价</span><b>¥28</b></div><i>−</i>
+            <div><span>额外优惠</span><b>¥18.10</b></div><i>=</i>
+            <div><span>首周到手价</span><b>¥9.90</b></div>
+          </div>
+        </div>
+        <button type="button" class="action" data-action="offerpay">订阅周会员 ›</button>
+        <p class="offer-terms"><strong>之后每周 ¥68 自动续订</strong>，每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p>
+        <p class="legal">使用条款 · 隐私政策</p>
+      </section>
+      <button type="button" class="decline" data-action="decline">放弃本次优惠</button>
+    </div></div></div></template><template id="offerpay-organic-28"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div>
+    <div class="nav"><span class="close">×</span><span class="brand">妙创 PRO</span><span class="restore">恢复购买</span></div>
+    <div class="hero"><small>视频带货</small><strong>一张商品图，<br>开启带货创作</strong></div>
+    <ul class="features"><li>视频带货</li><li>剧情带货</li><li>探店视频</li><li>写真大片</li></ul>
+    <div class="plan"><h2>解锁 100+ 创作玩法</h2><div class="pricing"><strong>PRO 周会员</strong><p>首周 <b>¥28</b></p><small>之后每周 ¥68 自动续订</small></div><p>每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p></div>
+    <div class="footer"><span class="action">继续</span><p class="legal">使用条款 · 隐私政策</p><div class="home"></div></div><div class="overlay"><section class="sheet" aria-label="Apple 购买确认示意">
+    <h2>Apple 购买确认（示意）</h2><p>妙创 PRO 周会员<br><strong>首周 ¥9.90</strong><br>之后每周 ¥68 自动续订</p>
+    <button type="button" class="action" data-action="success">模拟购买成功</button>
+    <button type="button" class="text-action" data-action="cancel">取消购买</button>
+    <button type="button" class="text-action" data-action="pending">模拟待确认</button>
+    <button type="button" class="text-action" data-action="failed">模拟失败</button>
+    </section></div></div></template><template id="wall-campaign-0"><div class="phone campaign"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><button type="button" class="close" data-action="exit" aria-label="关闭订阅页">‹</button></div>
+        <div class="campaign-content"><h2>上传一张商品图<br>开始带货创作</h2>
+        <p>从灵感模板到商品成片</p><p><b>¥68</b> / 周　每周自动续订</p>
+        <button type="button" class="action" data-action="primary">继续</button><p>每期发放 600 妙豆，可随时取消 · 使用条款 · 隐私政策</p>
+        <button type="button" class="restore" data-action="restore">恢复购买</button><div class="home"></div></div></div></template><template id="primary-campaign-0"><div class="phone campaign"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><span class="close">‹</span></div>
+        <div class="campaign-content"><h2>上传一张商品图<br>开始带货创作</h2>
+        <p>从灵感模板到商品成片</p><p><b>¥68</b> / 周　每周自动续订</p>
+        <span class="action">继续</span><p>每期发放 600 妙豆，可随时取消 · 使用条款 · 隐私政策</p>
+        <span class="restore">恢复购买</span><div class="home"></div></div><div class="overlay"><section class="sheet" aria-label="Apple 购买确认示意">
+    <h2>Apple 购买确认（示意）</h2><p>妙创 PRO 周会员<br><strong>¥68 / 周</strong><br>每周自动续订</p>
+    <button type="button" class="action" data-action="success">模拟购买成功</button>
+    <button type="button" class="text-action" data-action="cancel">取消购买</button>
+    <button type="button" class="text-action" data-action="pending">模拟待确认</button>
+    <button type="button" class="text-action" data-action="failed">模拟失败</button>
+    </section></div></div></template><template id="wall-campaign-18"><div class="phone campaign"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><button type="button" class="close" data-action="exit" aria-label="关闭订阅页">‹</button></div>
+        <div class="campaign-content"><h2>上传一张商品图<br>开始带货创作</h2>
+        <p>从灵感模板到商品成片</p><p>首周 <b>¥18</b>　之后每周 ¥68 自动续订</p>
+        <button type="button" class="action" data-action="primary">继续</button><p>每期发放 600 妙豆，可随时取消 · 使用条款 · 隐私政策</p>
+        <button type="button" class="restore" data-action="restore">恢复购买</button><div class="home"></div></div></div></template><template id="primary-campaign-18"><div class="phone campaign"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><span class="close">‹</span></div>
+        <div class="campaign-content"><h2>上传一张商品图<br>开始带货创作</h2>
+        <p>从灵感模板到商品成片</p><p>首周 <b>¥18</b>　之后每周 ¥68 自动续订</p>
+        <span class="action">继续</span><p>每期发放 600 妙豆，可随时取消 · 使用条款 · 隐私政策</p>
+        <span class="restore">恢复购买</span><div class="home"></div></div><div class="overlay"><section class="sheet" aria-label="Apple 购买确认示意">
+    <h2>Apple 购买确认（示意）</h2><p>妙创 PRO 周会员<br><strong>首周 ¥18</strong><br>之后每周 ¥68 自动续订</p>
+    <button type="button" class="action" data-action="success">模拟购买成功</button>
+    <button type="button" class="text-action" data-action="cancel">取消购买</button>
+    <button type="button" class="text-action" data-action="pending">模拟待确认</button>
+    <button type="button" class="text-action" data-action="failed">模拟失败</button>
+    </section></div></div></template><template id="wall-campaign-28"><div class="phone campaign"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><button type="button" class="close" data-action="exit" aria-label="关闭订阅页">‹</button></div>
+        <div class="campaign-content"><h2>上传一张商品图<br>开始带货创作</h2>
+        <p>从灵感模板到商品成片</p><p>首周 <b>¥28</b>　之后每周 ¥68 自动续订</p>
+        <button type="button" class="action" data-action="primary">继续</button><p>每期发放 600 妙豆，可随时取消 · 使用条款 · 隐私政策</p>
+        <button type="button" class="restore" data-action="restore">恢复购买</button><div class="home"></div></div></div></template><template id="primary-campaign-28"><div class="phone campaign"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><span class="close">‹</span></div>
+        <div class="campaign-content"><h2>上传一张商品图<br>开始带货创作</h2>
+        <p>从灵感模板到商品成片</p><p>首周 <b>¥28</b>　之后每周 ¥68 自动续订</p>
+        <span class="action">继续</span><p>每期发放 600 妙豆，可随时取消 · 使用条款 · 隐私政策</p>
+        <span class="restore">恢复购买</span><div class="home"></div></div><div class="overlay"><section class="sheet" aria-label="Apple 购买确认示意">
+    <h2>Apple 购买确认（示意）</h2><p>妙创 PRO 周会员<br><strong>首周 ¥28</strong><br>之后每周 ¥68 自动续订</p>
+    <button type="button" class="action" data-action="success">模拟购买成功</button>
+    <button type="button" class="text-action" data-action="cancel">取消购买</button>
+    <button type="button" class="text-action" data-action="pending">模拟待确认</button>
+    <button type="button" class="text-action" data-action="failed">模拟失败</button>
+    </section></div></div></template><template id="offer-campaign-18"><div class="phone campaign"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><span class="close">‹</span></div>
+        <div class="campaign-content"><h2>上传一张商品图<br>开始带货创作</h2>
+        <p>从灵感模板到商品成片</p><p>首周 <b>¥18</b>　之后每周 ¥68 自动续订</p>
+        <span class="action">继续</span><p>每期发放 600 妙豆，可随时取消 · 使用条款 · 隐私政策</p>
+        <span class="restore">恢复购买</span><div class="home"></div></div><div class="overlay"><div class="offer-wrap">
+      <p class="offer-kicker">妙创 PRO 创作会员</p>
+      <section class="offer" aria-label="周会员首周优惠">
+        <p class="offer-context">妙创新人专属加码优惠</p>
+        <h2>再送你 <strong>¥8.10</strong> 额外优惠</h2>
+        <div class="offer-price">
+          <div class="charge"><span>¥</span><strong>9.90</strong><span>首周会员</span></div>
+          <div class="calculation">
+            <div><span>原首周价</span><b>¥18</b></div><i>−</i>
+            <div><span>额外优惠</span><b>¥8.10</b></div><i>=</i>
+            <div><span>首周到手价</span><b>¥9.90</b></div>
+          </div>
+        </div>
+        <button type="button" class="action" data-action="offerpay">订阅周会员 ›</button>
+        <p class="offer-terms"><strong>之后每周 ¥68 自动续订</strong>，每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p>
+        <p class="legal">使用条款 · 隐私政策</p>
+      </section>
+      <button type="button" class="decline" data-action="decline">放弃本次优惠</button>
+    </div></div></div></template><template id="offerpay-campaign-18"><div class="phone campaign"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><span class="close">‹</span></div>
+        <div class="campaign-content"><h2>上传一张商品图<br>开始带货创作</h2>
+        <p>从灵感模板到商品成片</p><p>首周 <b>¥18</b>　之后每周 ¥68 自动续订</p>
+        <span class="action">继续</span><p>每期发放 600 妙豆，可随时取消 · 使用条款 · 隐私政策</p>
+        <span class="restore">恢复购买</span><div class="home"></div></div><div class="overlay"><section class="sheet" aria-label="Apple 购买确认示意">
+    <h2>Apple 购买确认（示意）</h2><p>妙创 PRO 周会员<br><strong>首周 ¥9.90</strong><br>之后每周 ¥68 自动续订</p>
+    <button type="button" class="action" data-action="success">模拟购买成功</button>
+    <button type="button" class="text-action" data-action="cancel">取消购买</button>
+    <button type="button" class="text-action" data-action="pending">模拟待确认</button>
+    <button type="button" class="text-action" data-action="failed">模拟失败</button>
+    </section></div></div></template><template id="offer-campaign-28"><div class="phone campaign"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><span class="close">‹</span></div>
+        <div class="campaign-content"><h2>上传一张商品图<br>开始带货创作</h2>
+        <p>从灵感模板到商品成片</p><p>首周 <b>¥28</b>　之后每周 ¥68 自动续订</p>
+        <span class="action">继续</span><p>每期发放 600 妙豆，可随时取消 · 使用条款 · 隐私政策</p>
+        <span class="restore">恢复购买</span><div class="home"></div></div><div class="overlay"><div class="offer-wrap">
+      <p class="offer-kicker">妙创 PRO 创作会员</p>
+      <section class="offer" aria-label="周会员首周优惠">
+        <p class="offer-context">妙创新人专属加码优惠</p>
+        <h2>再送你 <strong>¥18.10</strong> 额外优惠</h2>
+        <div class="offer-price">
+          <div class="charge"><span>¥</span><strong>9.90</strong><span>首周会员</span></div>
+          <div class="calculation">
+            <div><span>原首周价</span><b>¥28</b></div><i>−</i>
+            <div><span>额外优惠</span><b>¥18.10</b></div><i>=</i>
+            <div><span>首周到手价</span><b>¥9.90</b></div>
+          </div>
+        </div>
+        <button type="button" class="action" data-action="offerpay">订阅周会员 ›</button>
+        <p class="offer-terms"><strong>之后每周 ¥68 自动续订</strong>，每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p>
+        <p class="legal">使用条款 · 隐私政策</p>
+      </section>
+      <button type="button" class="decline" data-action="decline">放弃本次优惠</button>
+    </div></div></div></template><template id="offerpay-campaign-28"><div class="phone campaign"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><span class="close">‹</span></div>
+        <div class="campaign-content"><h2>上传一张商品图<br>开始带货创作</h2>
+        <p>从灵感模板到商品成片</p><p>首周 <b>¥28</b>　之后每周 ¥68 自动续订</p>
+        <span class="action">继续</span><p>每期发放 600 妙豆，可随时取消 · 使用条款 · 隐私政策</p>
+        <span class="restore">恢复购买</span><div class="home"></div></div><div class="overlay"><section class="sheet" aria-label="Apple 购买确认示意">
+    <h2>Apple 购买确认（示意）</h2><p>妙创 PRO 周会员<br><strong>首周 ¥9.90</strong><br>之后每周 ¥68 自动续订</p>
+    <button type="button" class="action" data-action="success">模拟购买成功</button>
+    <button type="button" class="text-action" data-action="cancel">取消购买</button>
+    <button type="button" class="text-action" data-action="pending">模拟待确认</button>
+    <button type="button" class="text-action" data-action="failed">模拟失败</button>
+    </section></div></div></template><template id="pending"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><span></span><b>妙创</b><span></span></div>
+    <section class="state-card"><h2>购买确认中</h2><p>正在核对 Apple 交易。确认后会同步会员权益。</p><button type="button" class="action" data-action="query">重新查询</button><button type="button" class="text-action" data-action="back">返回</button></section></div></template><template id="failed"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><span></span><b>妙创</b><span></span></div>
+    <section class="state-card"><h2>购买失败</h2><p>暂未完成购买，请返回后重试。</p><button type="button" class="action" data-action="retry">返回</button></section></div></template><template id="success"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><span></span><b>妙创</b><span></span></div>
+    <section class="state-card"><h2>周会员已开通</h2><p>购买已核验。需要绑定手机号时，先完成现有绑定流程。</p><button type="button" class="action" data-action="next">继续</button></section></div></template><template id="works"><div class="phone works"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="member-head">今晚吃什么</div>
+    <div class="member-card"><b>妙创 PRO</b>我的妙豆　600</div>
+    <div class="tabs"><span>带货</span><span>视频</span><span>图片</span><span>收藏夹</span></div>
+    <div class="tabs"><span>全部 6</span><span>视频带货 2</span><span>剧情 2</span></div>
+    <div class="work-grid"><span class="work-card finished">已完成</span>
+    <button type="button" class="work-card" data-action="generation"><span>✦<br>生成中 <span data-progress>25%</span></span></button>
+    <span class="work-card">生成失败</span></div>
+    <div class="work-tabbar"><span>创作</span><span>灵感</span><span>一句话</span><b>我的</b></div></div></template><template id="generation"><div class="phone generation-phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><button type="button" class="close" data-action="works" aria-label="返回我的">‹</button><b>视频带货</b><span></span></div>
+    <div class="generation-art"><span class="generation-mark" aria-hidden="true">✦</span><p data-prompt>预计还需10分钟，好创意正在赶来～</p></div>
+    <div class="generation-description"><h3>创意描述</h3>
+    <div class="metadata"><span>视频带货</span><span>Seedance 2.0</span><span>9:16</span></div>
+    <p><b data-duration>10</b> 秒</p>
+    <div class="original-material"><img src="../1.0.1商业化原型/assets/product.jpg" alt="商品原图示例">
+    <p>上传商品原图，生成一段介绍保湿护手霜卖点的竖屏口播视频。</p></div></div></div></template><template id="home"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><span></span><b>妙创</b><span></span></div>
+    <section class="state-card"><h2>妙创首页</h2><p>已完成新人流程。</p><button type="button" class="action" data-action="reset">重新演示</button></section></div></template><template id="bind"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><span></span><b>妙创</b><span></span></div>
+    <section class="state-card"><h2>绑定手机号</h2><p>此处衔接现有绑定流程。</p><button type="button" class="action" data-action="home">模拟绑定完成</button></section></div></template><template id="restore"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><span></span><b>妙创</b><span></span></div>
+    <section class="state-card"><h2>恢复购买</h2><p>此处模拟查询历史购买。</p><button type="button" class="action" data-action="back">返回订阅页</button></section></div></template><template id="query"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><span></span><b>妙创</b><span></span></div>
+    <section class="state-card"><h2>购买确认中</h2><p>模拟查询后，仍在等待 Apple 更新。</p><button type="button" class="action" data-action="pending">返回确认状态</button><button type="button" class="text-action" data-action="success">模拟核验成功</button></section></div></template><template id="wall-organic-9.9"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div>
+    <div class="nav"><button type="button" class="close" data-action="exit" aria-label="关闭订阅页">×</button><span class="brand">妙创 PRO</span><button type="button" class="restore" data-action="restore">恢复购买</button></div>
+    <div class="hero"><small>视频带货</small><strong>一张商品图，<br>开启带货创作</strong></div>
+    <ul class="features"><li>视频带货</li><li>剧情带货</li><li>探店视频</li><li>写真大片</li></ul>
+    <div class="plan"><h2>解锁 100+ 创作玩法</h2><div class="pricing"><strong>PRO 周会员</strong><p>首周 <b>¥9.9</b></p><small>之后每周 ¥68 自动续订</small></div><p>每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p></div>
+    <div class="footer"><button type="button" class="action" data-action="primary">继续</button><p class="legal">使用条款 · 隐私政策</p><div class="home"></div></div></div></template><template id="wall-campaign-9.9"><div class="phone campaign"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><button type="button" class="close" data-action="exit" aria-label="关闭订阅页">‹</button></div>
+        <div class="campaign-content"><h2>上传一张商品图<br>开始带货创作</h2>
+        <p>从灵感模板到商品成片</p><p>首周 <b>¥9.9</b>　之后每周 ¥68 自动续订</p>
+        <button type="button" class="action" data-action="primary">继续</button><p>每期发放 600 妙豆，可随时取消 · 使用条款 · 隐私政策</p>
+        <button type="button" class="restore" data-action="restore">恢复购买</button><div class="home"></div></div></div></template><template id="primary-organic-9.9"><div class="phone"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div>
+    <div class="nav"><span class="close">×</span><span class="brand">妙创 PRO</span><span class="restore">恢复购买</span></div>
+    <div class="hero"><small>视频带货</small><strong>一张商品图，<br>开启带货创作</strong></div>
+    <ul class="features"><li>视频带货</li><li>剧情带货</li><li>探店视频</li><li>写真大片</li></ul>
+    <div class="plan"><h2>解锁 100+ 创作玩法</h2><div class="pricing"><strong>PRO 周会员</strong><p>首周 <b>¥9.9</b></p><small>之后每周 ¥68 自动续订</small></div><p>每期发放 600 妙豆，可在 Apple 订阅设置中取消。</p></div>
+    <div class="footer"><span class="action">继续</span><p class="legal">使用条款 · 隐私政策</p><div class="home"></div></div><div class="overlay"><section class="sheet" aria-label="Apple 购买确认示意">
+    <h2>Apple 购买确认（示意）</h2><p>妙创 PRO 周会员<br><strong>首周 ¥9.9</strong><br>之后每周 ¥68 自动续订</p>
+    <button type="button" class="action" data-action="success">模拟购买成功</button>
+    <button type="button" class="text-action" data-action="cancel">取消购买</button>
+    <button type="button" class="text-action" data-action="pending">模拟待确认</button>
+    <button type="button" class="text-action" data-action="failed">模拟失败</button>
+    </section></div></div></template><template id="primary-campaign-9.9"><div class="phone campaign"><div class="status"><span>9:41</span><span aria-hidden="true">▂ ▴ <i class="battery"></i></span></div><div class="nav"><span class="close">‹</span></div>
+        <div class="campaign-content"><h2>上传一张商品图<br>开始带货创作</h2>
+        <p>从灵感模板到商品成片</p><p>首周 <b>¥9.9</b>　之后每周 ¥68 自动续订</p>
+        <span class="action">继续</span><p>每期发放 600 妙豆，可随时取消 · 使用条款 · 隐私政策</p>
+        <span class="restore">恢复购买</span><div class="home"></div></div><div class="overlay"><section class="sheet" aria-label="Apple 购买确认示意">
+    <h2>Apple 购买确认（示意）</h2><p>妙创 PRO 周会员<br><strong>首周 ¥9.9</strong><br>之后每周 ¥68 自动续订</p>
+    <button type="button" class="action" data-action="success">模拟购买成功</button>
+    <button type="button" class="text-action" data-action="cancel">取消购买</button>
+    <button type="button" class="text-action" data-action="pending">模拟待确认</button>
+    <button type="button" class="text-action" data-action="failed">模拟失败</button>
+    </section></div></div></template><template id="notes-direct"><h2>首周 ¥9.9 直出</h2><p>首周 ¥9.9，之后 ¥68/周。自然量取消购买回到订阅页，非自然量关闭订阅页则退出。</p></template><template id="notes-organic"><h2>103 · 自然量订阅页</h2><ul><li>新人进入端内订阅页。演示支持首周 ¥9.9、¥18 和 ¥28，之后每周 ¥68 自动续订。首周价为 ¥18 或 ¥28 时才判断挽留资格，¥9.9 直出跳过挽留。</li><li>点击「继续」打开 Apple 购买确认。系统明确回传用户主动取消、确认单已关、首周价为 ¥18 或 ¥28 且用户符合优惠资格时，展示同一 ¥9.90 挽留弹窗。</li><li>左上角关闭直接进入首页。恢复购买沿用现有处理。系统失败、待确认或切后台分别按自身状态处理。</li></ul></template><template id="notes-campaign"><h2>103 · 非自然量承接页</h2><ul><li>保留投放沉浸式承接样式和关闭入口。首购价与每周 ¥68 自动续订说明和购买按钮相邻，保留恢复购买。</li><li>首周价为 ¥18 或 ¥28 时，点击页面返回／关闭且符合资格则弹出优惠。¥9.9 直出按原路径退出。手势及系统返回是否统一拦截待定。点击「继续」照常打开 Apple 确认单，取消后暂按返回承接页演示。</li><li>归因未判定暂按自然量演示，本次流程内固定来源。正式归因口径及缺省逻辑待确认。</li></ul></template><template id="notes-primary"><h2>103 · 原价购买确认</h2><ul><li>演示中的确认单为示意，实际界面由 Apple 提供。购买时选择当前首周价对应的商品，订单价必须与 App 披露一致。</li><li>主动取消、待确认、失败、已验证成功分别处理。自然量在 ¥18 或 ¥28 档主动取消且符合资格时进入优惠分支，非自然量主动取消回承接页。待确认期间避免再次发起购买。</li></ul></template><template id="notes-retention18"><h2>103 · ¥18 档挽留优惠弹窗</h2><ul><li>原页面压暗，独立橙色优惠卡轻弹入场。标题突出额外优惠 ¥8.10，价格区展示「¥18 − ¥8.10 = ¥9.90」，显著展示之后每周 ¥68 自动续订。</li><li>动效约 250 毫秒，从出现起可选择「订阅周会员」或「放弃本次优惠」。只有点购买才发起 ¥9.90 商品的 Apple 确认。动效遵循减少动态效果设置。</li><li>每次流程最多一次为演示口径。建议同一账号本活动最多曝光一次，账号维度、频控周期待定。优惠资格无效或商品不可用，按原路径放行。自然量放弃后回原订阅页，非自然量继续退出至首页。</li></ul></template><template id="notes-retention28"><h2>103 · ¥28 档挽留优惠弹窗</h2><ul><li>沿用同一弹窗，标题突出额外优惠 ¥18.10，价格区展示「¥28 − ¥18.10 = ¥9.90」。每周续费仍为 ¥68，CTA、退出、频控和资格逻辑与 ¥18 档一致。</li></ul></template><template id="notes-offerpay"><h2>103 · 优惠购买确认</h2><ul><li>用户点击「订阅周会员」后，按 ¥9.90 首周、每周 ¥68 续费发起系统确认。取消或失败可回到已出现的弹窗，避免再次播放进场动效。主动放弃后从原路径退出。</li><li>既有 ¥18 和 ¥9.90 商品可在验证后复用。新增 ¥28 周商品，建议同组同权益，标准价 ¥68/周、首购优惠一周。沙盒分别检查新客可用、老客无资格、两档首购取消后 ¥9.90 可买，以及商品展示和实扣一致。</li></ul></template><template id="notes-pending"><h2>103 · 购买确认中</h2><ul><li>交易待确认时展示状态及重新查询提示。真实权益以核验交易为准，待确认期间避免重复购买和发豆。无确认结果时允许离开页面，后续继续处理交易更新。</li></ul></template><template id="notes-failed"><h2>103 · 购买失败</h2><ul><li>明确提示未完成，保留原订阅上下文。原价购买失败回原订阅页，优惠购买失败回优惠弹窗。失败分支本身不会触发挽留。</li></ul></template><template id="notes-success"><h2>103 · 购买成功及后续去向</h2><ul><li>验证成功后开通周会员、按现有补查与去重规则发放权益。需要绑定手机号时先走现有绑定页，完成后新人进入首页。</li><li>记录来源、档位、触发、实际曝光、放弃、首购或优惠成交、续费与退款。按渠道观察每个进入订阅流程用户的净收入、第二周续订；实验和指标目标待定。</li></ul></template><template id="notes-works"><h2>102 · 我的／生成中卡片</h2><ul><li>点击「我的」里的生成中卡片进入对应任务的生成页。完成与失败仍按各自状态展示。返回列表后持续使用同一任务及其进度。</li><li>102 的进度规则覆盖 101 的「5 分钟到 90%」。作品 ≤5 秒以 8 分钟到达 90–96%，6–10 秒以 10 分钟到达 90–96%，&gt;10 秒以 15 分钟到达 90–96%（进度规则来自截图注2）。</li><li>演示按任务固定一个区间值，时间到后维持上限，收到真实完成才切换成功。随机值如何持久化、图片及无时长任务归档待定。</li></ul><a href="102生成页参考.png">102 原需求截图</a></template><template id="notes-generation"><h2>102 · 生成页及轮播文案</h2><ul><li>标题使用任务实际作品类型。主体展示原始素材的模糊背景与生成小动效。下方展示创意描述、任务的实际类型／模型／参数与原图。截图标题写视频带货、标签示意电商详图，演示统一使用同一任务元数据。</li><li>每 3 秒随机切换一句，避免连续重复。前四条常规提示持续可轮播，带时长提示按分档加入。等待超过该档时间后，移除带时长提示，继续轮播常规提示。</li><li>截图在提示时长写「&gt;15 秒为 15 分钟」，进度说明写「&gt;10 秒为 15 分钟」，正式提示阈值待确认。≤5 秒档给了 8 分钟但未给对应文案。Demo 将 &gt;10 秒统一到 15 分钟，并补一条 8 分钟示意文案。生成页的返回操作不取消任务。</li></ul><h3>截图轮播文案</h3><ul><li>作品生成中，先逛逛，好了提醒你～</li><li>正在加班加点，努力把作品做好～</li><li>创作小马达全开，你的作品正在制作中～</li><li>把灵感慢慢打磨，让创意一点点成形～</li><li>预计还需10分钟，好创意正在赶来～</li><li>正在为你精心打磨作品细节，预计还需15分钟～</li></ul><a href="102生成页参考.png">102 原需求截图</a></template><template id="notes-generation-late"><h2>102 · 超时长提示后的生成页</h2><ul><li>静态示例为 10 秒任务、等待超过 10 分钟。只轮播普通提示，任务仍正常生成。作品是否成功或失败以实际任务状态为准。</li></ul></template><template id="notes-wall68"><h2>103 · 无首购资格</h2><ul><li>展示实际可买的 ¥68/周以及自动续订条款。关闭按原路径返回，跳过 ¥9.90 挽留。仅挽留商品不可用时保留原价购买路径。</li></ul></template><template id="notes-bind"><h2>103 · 手机绑定衔接</h2><ul><li>需要绑定时衔接 101 的绑定流程，权益保留。静态页为状态示意，UI 按现有绑定页执行。</li></ul></template><template id="notes-restore"><h2>103 · 恢复购买衔接</h2><ul><li>订阅页保留恢复购买入口。查询历史购买并核验归属，恢复不重复发豆。没有可恢复的购买时可以回原订阅页。</li></ul></template><template id="notes-home"><h2>103 · 退出或购买后的首页</h2><ul><li>非自然量放弃优惠后继续原退出动作，新人默认进入首页。购买已验证且完成所需绑定后也进入首页。自然量放弃优惠先回订阅页。</li></ul></template><template id="notes-backlog101"><h2>101 · 订阅展示与价格待核对</h2><ul><li>订阅页素材区／用户评价区：核对是否补齐 15 条头像弹幕及 10 条评价的最终原文。101 HTML 已列出两套完整原文。本次核对线上展示与正式素材，增长、销量等效果描述需确认依据。</li><li>创作参数／提交区：核对最新「最终消耗妙豆」价格表，101 HTML 已有用量表，仍需逐功能、时长、清晰度和线上最终配置核对。历史示例金额不作为 103 定价。</li><li>以上列入 103 待优化池，修复范围以当前版本复核为准。</li></ul><a href="../../docs/1.0.1新对话交接.md">101 交接</a> · <a href="../1.0.1商业化原型/requirements.html">101 文字需求</a> · <a href="../../docs/原型逻辑Grill确认记录.md">任务与素材确认记录</a></template><template id="notes-backlog101-pay"><h2>101 · 购买／充值／恢复待核对</h2><ul><li>支付及充值：补查与发豆去重、匿名权益迁移、跨账号恢复购买、已消耗充值豆的退款处理、充值豆有效期均为历史待核对事项。</li><li>联动交易待确认、充值失败和已确认退款等状态进行验收。</li></ul><a href="../1.0.1商业化原型/requirements.html#s5">101 账号衔接</a> · <a href="../1.0.1商业化原型/requirements.html#s7">101 妙豆规则</a></template><template id="notes-backlog101-task"><h2>101 · 我的／任务与素材待核对</h2><ul><li>我的／任务与素材列表：按原型确认记录核查提交超时查询和重复点击控制、失败／完成删除确认、下架素材清理、举报成功提示。失败重试草稿及再次创作素材回填仍待产品决定。</li><li>以上作为 103 待优化池，修复范围和完成状态以当前版本复核为准。</li></ul><a href="../../docs/原型逻辑Grill确认记录.md">任务与素材原记录</a></template><template id="notes-backlog101-home"><h2>101 · 首页与灵感待优化</h2><ul><li>101 文字需求记录首页和灵感 Banner 以及全局 Loading 待 UI 交付后接入。首页 Banner 为视频带货、AI 剧情带货、500+ 灵感模板，灵感页 Banner 为带货视频、剧情带货、AI 短剧。核对三张图及对应跳转。</li><li>首页核心卡下拉倾斜、回弹的震动反馈，以及右下角「＋」交互仍待确认。Loading 覆盖支付处理和页面跳转加载，过程中禁用重复操作。</li></ul><a href="../1.0.1商业化原型/requirements.html#s13">101 迭代优化原记录</a></template><template id="notes-release"><h2>103 · 提审与验收</h2><ul><li>提交 103 时说明自然量、非自然量、¥18 与 ¥28 路径，并给审核员可重复打开的演示入口。App 预购展示价格、App Store 确认单、交易及续订配置一致。</li><li>验收覆盖两来源的 ¥18／¥28 挽留，以及 ¥9.9 直出跳过挽留、正常购买、拒绝优惠、资格缺失、支付失败、待确认、恢复购买、成功及绑定去向。102 另外检查时长档位、进度区间、轮播和提示超时移除。</li><li>计划验证用户能理解首周价和续费价，并能继续购买或明确退出。目标指标由产品与投放确认。</li></ul><a href="https://developer.apple.com/app-store/review/guidelines/">Apple 审核指南</a> · <a href="https://developer.apple.com/help/app-review/before-submitting-for-review/configure-in-app-purchases">沙盒提审说明</a></template><script>(() => {
+  const element = id => document.getElementById(id);
+  const route = element('route');
+  const price = element('price');
+  const eligible = element('eligible');
+  const duration = element('duration');
+  const elapsed = element('elapsed');
+  const screen = element('screen');
+  const notes = element('notes');
+  const normalPrompts = [
+    '作品生成中，先逛逛，好了提醒你～',
+    '正在加班加点，努力把作品做好～',
+    '创作小马达全开，你的作品正在制作中～',
+    '把灵感慢慢打磨，让创意一点点成形～'
+  ];
+  const timePrompts = {
+    8: '预计还需8分钟，好创意正在赶来～',
+    10: '预计还需10分钟，好创意正在赶来～',
+    15: '正在为你精心打磨作品细节，预计还需15分钟～'
+  };
+  let mode = 'purchase';
+  let current = 'wall';
+  let activeTask = '';
+  let seen = false;
+  let transactionPending = false;
+  let discountPurchase = false;
+  let taskStart = Date.now();
+  let progressLimit = pickLimit();
+  let lastPrompt = '';
+  let rotation = 0;
+
+  function pickLimit() {
+    return 90 + Math.floor(Math.random() * 7);
+  }
+
+  function generationStatus() {
+    const seconds = Number(duration.value);
+    const minutes = Math.max(0, Number(elapsed.value)) + (Date.now() - taskStart) / 60000;
+    const threshold = seconds <= 5 ? 8 : seconds <= 10 ? 10 : 15;
+    return {seconds, minutes, threshold};
+  }
+
+  function updateGeneration(rotate = false) {
+    const {seconds, minutes, threshold} = generationStatus();
+    const progress = screen.querySelector('[data-progress]');
+    if (progress) progress.textContent = Math.floor(progressLimit * Math.min(1, minutes / threshold)) + '%';
+    const prompt = screen.querySelector('[data-prompt]');
+    if (!prompt) return;
+    screen.querySelector('[data-duration]').textContent = seconds;
+    if (rotate || (minutes > threshold && lastPrompt === timePrompts[threshold])) {
+      const options = minutes <= threshold ? [...normalPrompts, timePrompts[threshold]] : normalPrompts;
+      const candidates = options.filter(line => line !== lastPrompt);
+      lastPrompt = candidates[Math.floor(Math.random() * candidates.length)];
+      prompt.textContent = lastPrompt;
+    }
+  }
+
+  function source() {
+    return route.value === 'campaign' ? 'campaign' : 'organic';
+  }
+
+  function regularPrice() {
+    return eligible.value === 'intro-ineligible' ? 0 : Number(price.value);
+  }
+
+  function canOffer() {
+    const amount = regularPrice();
+    return (amount === 18 || amount === 28) && eligible.value === 'yes' && !seen;
+  }
+
+  function render() {
+    clearInterval(rotation);
+    const channel = source();
+    const amount = regularPrice();
+    const templateId = ['wall','primary','offer','offerpay'].includes(current)
+      ? current + '-' + channel + '-' + amount
+      : current;
+    screen.replaceChildren(element(templateId).content.cloneNode(true));
+
+    if (current === 'offer' && discountPurchase) screen.querySelector('.offer-wrap').style.animation = 'none';
+
+    const noteId = {
+      wall: amount === 9.9 ? 'direct' : amount ? channel : 'wall68', offer: 'retention' + amount, query: 'pending'
+    }[current] || current;
+    notes.replaceChildren(element('notes-' + noteId).content.cloneNode(true));
+
+    if (mode === 'generation') {
+      lastPrompt = '';
+      updateGeneration(true);
+      rotation = setInterval(() => updateGeneration(true), 3000);
+    }
+  }
+
+  function reset() {
+    seen = false;
+    transactionPending = false;
+    discountPurchase = false;
+    activeTask = '';
+    lastPrompt = '';
+    taskStart = Date.now();
+    progressLimit = pickLimit();
+    current = mode === 'purchase' ? 'wall' : 'works';
+    render();
+  }
+
+  function showOffer() {
+    seen = true;
+    discountPurchase = false;
+    current = 'offer';
+  }
+
+  screen.addEventListener('click', event => {
+    const action = event.target.closest('[data-action]')?.dataset.action;
+    if (!action) return;
+
+    switch (action) {
+      case 'reset': reset(); return;
+      case 'exit':
+        if (source() === 'campaign' && canOffer()) showOffer();
+        else current = 'home';
+        break;
+      case 'primary':
+      case 'offerpay':
+        if (transactionPending) { current = 'pending'; break; }
+        activeTask = action;
+        discountPurchase = action === 'offerpay';
+        current = action;
+        break;
+      case 'decline':
+        current = source() === 'campaign' ? 'home' : 'wall';
+        break;
+      case 'cancel':
+        if (activeTask === 'offerpay') current = 'offer';
+        else if (source() === 'organic' && canOffer()) showOffer();
+        else current = 'wall';
+        break;
+      case 'retry':
+        current = activeTask === 'offerpay' ? 'offer' : 'wall';
+        break;
+      case 'pending':
+        transactionPending = true;
+        current = 'pending';
+        break;
+      case 'success':
+        transactionPending = false;
+        current = 'success';
+        break;
+      case 'next':
+        current = 'bind';
+        break;
+      case 'back':
+        current = 'wall';
+        break;
+      default:
+        current = action;
+    }
+    render();
+    screen.querySelector('button')?.focus({preventScroll: true});
+  });
+
+  for (const button of document.querySelectorAll('[data-mode]')) {
+    button.addEventListener('click', () => {
+      mode = button.dataset.mode;
+      for (const option of document.querySelectorAll('[data-mode]')) {
+        option.classList.toggle('active', option === button);
+        option.setAttribute('aria-pressed', String(option === button));
+      }
+      element('purchase-options').hidden = mode !== 'purchase';
+      element('generation-options').hidden = mode !== 'generation';
+      reset();
+    });
+  }
+
+  for (const field of [route, price, eligible]) field.addEventListener('change', reset);
+
+  duration.addEventListener('change', () => {
+    taskStart = Date.now();
+    progressLimit = pickLimit();
+    updateGeneration(true);
+  });
+
+  elapsed.addEventListener('input', () => {
+    taskStart = Date.now();
+    updateGeneration(true);
+  });
+
+  element('reset').addEventListener('click', reset);
+  render();
+})();
+</script></body></html>
