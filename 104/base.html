@@ -2298,8 +2298,9 @@ html,body{margin:0!important;padding:0!important;width:100%;height:100%;overflow
 #aigc-app-preview .drama-collection-detail:has(+ .drama-collection-continue){padding-bottom:102px}
 #aigc-app-preview .drama-collection-continue{position:absolute;inset:auto 18px 34px;z-index:4}
 #aigc-app-preview .drama-collection-continue .primary{border-radius:999px;box-shadow:0 6px 18px #45319838}
-#aigc-app-preview .drama-work-title{position:absolute;z-index:3;inset:auto 0 0;padding:18px 7px 7px;background:linear-gradient(transparent,#17131be6);color:white;font-size:12px;font-weight:650;line-height:1.35;text-align:left}
+#aigc-app-preview .drama-work-title{position:absolute;z-index:3;inset:auto 0 0;display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding:18px 7px 7px;background:linear-gradient(transparent,#17131be6);color:white;font-size:12px;font-weight:650;line-height:1.35;text-align:left}
 #aigc-app-preview .drama-work-title>span{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+#aigc-app-preview .drama-work-title>.drama-work-expired{flex:none;color:#ff8181;font-size:10px;white-space:nowrap}
 #aigc-app-preview .ai-drama-title{display:grid;gap:4px;margin:8px 0 10px;padding:9px 11px;background:#f7f3fc;border-radius:9px;color:#342748}
 #aigc-app-preview .ai-drama-title>span{font-size:10px;color:#746685}
 #aigc-app-preview .ai-drama-title>strong{font-size:14px;overflow-wrap:anywhere}
@@ -2489,6 +2490,7 @@ function seedDramaCollections(){
  return [
   ...[106,111,112].map((id,i)=>({
    ...primary,id,episode:i+1,text:dramaEpisodePrompts[i],
+   ...(i===0?{time:dramaDemoTime(8,15)}:{}),
    ...(i===2?{status:'running',progressStartedAt:Date.now()-30000}:{}),
   })),
   ...examples.flatMap(example=>Array.from({length:example.episodes},(_,i)=>({
@@ -2650,11 +2652,14 @@ function workDisplayLabel(w){
 function workTile(w){
  const status=w.progressCompletingAt?'即将完成':{running:isImage(tools[w.tool])?'图片生成中':'视频生成中',queue:'已加入生成队列',failed:'生成失败'}[w.status];
  const drama=w.tool==='drama',label=drama?workEpisodeLabel(w):workDisplayLabel(w);
+ const completedAt=drama&&w.status==='done' ? dramaUpdateTimestamp(w) : 0;
+ const expired=completedAt>0&&Date.now()-completedAt>=7*24*60*60*1000;
  const videoMark=!isImage(tools[w.tool])?'<span class="work-video-mark" aria-hidden="true">'+icon('video')+'</span>':'';
  const progress=status?'<span class="work-state-overlay"><span class="work-state-symbol">'+(w.status==='failed'?icon('circle-alert'):workProgressHTML(w))+'</span><span>'+status+'</span></span>':'';
- const dramaLabels=drama?'<span class="drama-work-title"><span>'+label+'</span></span>':'';
+ const expiration=expired?'<span class="drama-work-expired">已过期</span>':'';
+ const dramaLabels=drama?'<span class="drama-work-title"><span>'+label+'</span>'+expiration+'</span>':'';
  const cover='<span class="tile"><img src="'+ASSETS[w.asset]+'" alt="">'+videoMark+progress+dramaLabels+'</span>';
- return '<button class="work-item" data-work="'+w.id+'" aria-label="'+esc(label)+(status?' · '+status:'')+'">'+cover+'</button>';
+ return '<button class="work-item" data-work="'+w.id+'" aria-label="'+esc(label)+(status?' · '+status:'')+(expired?' · 已过期':'')+'">'+cover+'</button>';
 }
 function dramaCollectionKey(work){
  return work.dramaCollectionId ?? 'legacy:'+ (work.displayTitle||work.name||work.id);
