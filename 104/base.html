@@ -2261,6 +2261,15 @@ html,body{margin:0!important;padding:0!important;width:100%;height:100%;overflow
 #aigc-app-preview .drama-earnings-help span{display:grid;place-items:center;width:14px;height:14px;border:1px solid currentColor;border-radius:50%;font-size:10px;font-weight:650;line-height:1}
 #aigc-app-preview .drama-earnings-help:focus-visible{outline:2px solid #633ee6}
 #aigc-app-preview .segmented{gap:clamp(10px,4vw,18px);overflow-x:auto;scrollbar-width:none}
+#aigc-app-preview .drama-collection-cover-button{position:relative;z-index:3;width:100%;padding:0;border:0;cursor:zoom-in}
+#aigc-app-preview #aigc-sheet.drama-cover-scrim{inset:0;z-index:42;background:#000}
+#aigc-app-preview .drama-cover-preview{display:grid;grid-template-rows:64px minmax(0,1fr) 58px;width:100%;height:100%;color:#fff}
+#aigc-app-preview .drama-cover-header,#aigc-app-preview .drama-cover-footer{display:flex;align-items:center;padding:0 16px}
+#aigc-app-preview .drama-cover-header{padding-top:12px}
+#aigc-app-preview .drama-cover-footer{justify-content:flex-end;padding-bottom:10px}
+#aigc-app-preview .drama-cover-close,#aigc-app-preview .drama-cover-save{display:grid;place-items:center;min-width:44px;min-height:44px;border:0;background:transparent;color:#fff;text-decoration:none;font-size:14px}
+#aigc-app-preview .drama-cover-save[hidden]{display:none}
+#aigc-app-preview .drama-cover-image{display:block;width:100%;height:100%;object-fit:contain}
 #aigc-app-preview .drama-collection-list{display:grid;gap:10px;margin-top:6px}
 #aigc-app-preview .drama-collection-card{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;width:100%;padding:11px;border:1px solid #eee9f5;border-radius:14px;background:#f8f6fc;color:#282235;text-align:left;cursor:pointer}
 #aigc-app-preview .drama-collection-card .trending-drama-poster{height:120px;align-self:start;border-radius:9px}
@@ -2683,6 +2692,71 @@ function dramaUpdateLabel(timestamp){
  if(time.startsWith('昨天'))return '更新于昨天';
  return '更新于'+String(date.getMonth()+1).padStart(2,'0')+'/'+String(date.getDate()).padStart(2,'0');
 }
+function dramaCollectionCover(key,work){
+ const title=work.displayTitle||work.name||'未命名短剧';
+ const titledPoster=key==='legacy:权臣执心'?quanchentitlePoster:null;
+ const poster=trendingDramas.find(item=>item.title===title);
+ return {
+  title,
+  tone:poster?.coverTone||'ice',
+  source:titledPoster||poster?.cover||ASSETS[work.asset],
+  lines:titledPoster?[]:(poster?.coverTitle||title.match(/.{1,4}/gu)?.slice(0,3)||[title]),
+ };
+}
+function openDramaCover(button){
+ const key=button.dataset.collectionKey;
+ const episodes=dramaCollectionEpisodes(key);
+ if(!episodes.length)return;
+ const first=episodes.reduce((original,episode)=>episode.id<original.id?episode:original);
+ const {title,source,lines}=dramaCollectionCover(key,first);
+ if(!source)return toast('封面暂不可用');
+ closeSheet();
+ const panel=q('#aigc-sheet');
+ sheet={kind:'drama-cover',returnFocus:button};
+ panel.classList.add('drama-cover-scrim');
+ panel.innerHTML=`<section class="drama-cover-preview" role="dialog" aria-modal="true" aria-label="封面预览：${esc(title)}">
+   <div class="drama-cover-header"><button type="button" class="drama-cover-close" data-act="close-sheet" aria-label="关闭封面预览">${icon('chevron-left')}</button></div>
+   <img class="drama-cover-image" alt="${esc(title)}封面">
+   <div class="drama-cover-footer"><a class="drama-cover-save" hidden>保存</a></div>
+  </section>`;
+ const image=panel.querySelector('.drama-cover-image');
+ const save=panel.querySelector('.drama-cover-save');
+ save.download=title+'-封面.jpg';
+ image.addEventListener('load',()=>{
+  let artwork=source;
+  if(lines.length){
+   const canvas=document.createElement('canvas');
+   canvas.width=image.naturalWidth;
+   canvas.height=image.naturalHeight;
+   const ctx=canvas.getContext('2d');
+   if(ctx){
+    const {width,height}=canvas;
+    ctx.drawImage(image,0,0);
+    const gradient=ctx.createLinearGradient(0,height*.45,0,height);
+    gradient.addColorStop(0,'transparent');
+    gradient.addColorStop(1,'#100b16ed');
+    ctx.fillStyle=gradient;
+    ctx.fillRect(0,height*.45,width,height*.55);
+    const size=Math.round(Math.min(width*.2,height*.13));
+    ctx.font=`900 ${size}px STKaiti, KaiTi, serif`;
+    ctx.fillStyle='#ffe4a3';
+    ctx.textAlign='center';
+    ctx.textBaseline='bottom';
+    lines.forEach((line,index)=>ctx.fillText(line,width/2,height*.92-(lines.length-1-index)*size*1.1,width*.88));
+    artwork=canvas.toDataURL('image/jpeg',.94);
+    image.src=artwork;
+   }
+  }
+  save.href=artwork;
+  save.hidden=false;
+ },{once:true});
+ image.addEventListener('error',()=>toast('封面加载失败，请稍后重试'),{once:true});
+ panel.hidden=false;
+ q('#aigc-view').inert=true;
+ panel.querySelector('.drama-cover-close').focus();
+ icons();
+ image.src=source;
+}
 function dramaCollectionList(items){
  const collections=new Map();
  for(const work of items){
@@ -2695,9 +2769,7 @@ function dramaCollectionList(items){
  })).sort((a,b)=>b.updatedAt-a.updatedAt);
  return '<div class="drama-collection-list">'+ordered.map(({key,episodes,updatedAt})=>{
   const work=episodes.reduce((first,episode)=>episode.id<first.id?episode:first);
-  const title=work.displayTitle||work.name||'未命名短剧';
-  const titledPoster=key==='legacy:权臣执心'?quanchentitlePoster:null;
-  const poster=trendingDramas.find(item=>item.title===title);
+  const {title,tone,source,lines:coverLines}=dramaCollectionCover(key,work);
   const done=episodes.filter(episode=>episode.status==='done').length;
   const generating=episodes.some(episode=>episode.status==='queue'||episode.status==='running'||episode.progressCompletingAt);
   const updateLabel=generating?
@@ -2710,13 +2782,12 @@ function dramaCollectionList(items){
   const style=latest.params?.style||work.params?.style||'';
   const firstEpisode=episodes.find(episode=>episode.episode===1)||work;
   const synopsis=firstEpisode.text?.trim();
-  const coverLines=poster?.coverTitle||title.match(/.{1,4}/gu)?.slice(0,3)||[title];
   return `<article class="drama-collection-card">
    <button type="button" class="drama-collection-hit" data-act="open-drama-collection" data-collection-key="${esc(key)}" aria-label="查看合集：${esc(title)}"></button>
-   <div class="trending-drama-poster${titledPoster?' collection-poster-with-title':''}" data-tone="${esc(poster?.coverTone||'ice')}" aria-hidden="true">
-    <img class="trending-drama-cover" src="${esc(titledPoster||poster?.cover||ASSETS[work.asset])}" alt="">
-    ${titledPoster?'':`<span class="drama-collection-poster-title">${coverLines.map(line=>`<span>${esc(line)}</span>`).join('')}</span>`}
-   </div>
+   <button type="button" class="trending-drama-poster drama-collection-cover-button${coverLines.length?'':' collection-poster-with-title'}" data-act="open-drama-cover" data-collection-key="${esc(key)}" data-tone="${esc(tone)}" aria-label="查看封面：${esc(title)}">
+    <img class="trending-drama-cover" src="${esc(source)}" alt="">
+    ${coverLines.length?`<span class="drama-collection-poster-title" aria-hidden="true">${coverLines.map(line=>`<span>${esc(line)}</span>`).join('')}</span>`:''}
+   </button>
    <div class="drama-collection-info">
     <div class="drama-collection-meta"><strong class="drama-collection-name">${esc(title)}</strong>${updateLabel}</div>
     ${synopsis?`<p class="drama-collection-synopsis">${esc(synopsis)}</p>`:''}
@@ -3033,7 +3104,10 @@ function openRatingInvite(){
  later.focus();
 }
 
-function closeSheet(){if(sheet?.kind==='ai')stopAI();clearTimeout(loginTimer);q('#aigc-sheet').hidden=true;q('#aigc-sheet').innerHTML='';q('#aigc-sheet').classList.remove('dialog-scrim','floating-create-scrim','is-closing');sheet=null}
+function closeSheet(){
+ const coverButton=sheet?.kind==='drama-cover'?sheet.returnFocus:null;
+ if(coverButton)q('#aigc-view').inert=false;
+ if(sheet?.kind==='ai')stopAI();clearTimeout(loginTimer);q('#aigc-sheet').hidden=true;q('#aigc-sheet').innerHTML='';q('#aigc-sheet').classList.remove('dialog-scrim','floating-create-scrim','is-closing','drama-cover-scrim');sheet=null;coverButton?.focus({preventScroll:true})}
 function dialog(title,text,label,fn,danger=false){sheet={fn};q('#aigc-sheet').classList.add('dialog-scrim');q('#aigc-sheet').innerHTML='<div class="dialog" role="dialog" aria-modal="true" aria-label="'+title+'"><h3>'+title+'</h3>'+(text?'<p>'+text+'</p>':'')+'<div class="dialog-actions"><button class="secondary" data-act="close-sheet">取消</button><button class="primary '+(danger?'danger':'')+'" data-act="confirm-dialog">'+label+'</button></div></div>';q('#aigc-sheet').hidden=false;icons()}
 function drawer(key){
  const d=draft();
@@ -3128,6 +3202,7 @@ function recreate(){const w=works.find(w=>w.id===state.work);if(!w)return;if(mat
 function handle(act,el){switch(act){
 case'select-drama-style':return selectDramaVideoStyle(el.dataset.style);
 case'continue-drama-collection':return continueDramaCollection(el.dataset.collectionKey);
+case'open-drama-cover':return openDramaCover(el);
 case'open-drama-collection':return go('dramaCollection',{dramaCollectionKey:el.dataset.collectionKey});
 case'drama-episode-preset':
  if(state.recreatingDrama)return toast('再次创作时，仅支持生成当前集数~');
