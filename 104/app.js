@@ -1621,6 +1621,34 @@
   document.getElementById('content-page-select')?.addEventListener('change',event=>{route={page:'home'};render();postBase('preview',{value:event.target.value});});
   // 只暴露测试所需的只读快照，便于本地核对扣豆与任务状态。
   // Read-only page inventory: reuse renderers without navigating or starting timers.
+  function dramaCopyrightFailurePage() {
+    const advice='作品涉及侵权，请调整标题或剧本内容重新尝试~';
+    const script='年轻工人在即将拆除的旧仓库里找到一本账本，意外发现了失踪父亲留下的线索。';
+    return `<section class="page drama-copyright-page">
+      <style>
+        .drama-copyright-page .failure-scene{position:relative;isolation:isolate;overflow:hidden;min-height:306px;border-radius:16px;background:#44394b;color:white}
+        .drama-copyright-page .failure-scene::before{content:"";position:absolute;z-index:-1;inset:-18px;background:linear-gradient(#251b2770,#251b2799),url("assets/wuxia.jpg") center 38% / cover;filter:blur(12px)}
+        .drama-copyright-page .failure-message{min-height:306px;display:grid;place-content:center;justify-items:center;gap:9px;padding:20px 12px 73px;text-align:center}
+        .drama-copyright-page .failure-message svg{width:31px;height:31px}
+        .drama-copyright-page .failure-message h2{margin:0;font-size:20px;color:white}
+        .drama-copyright-page .failure-message p{margin:0;color:#eee7ef;font-size:13px}
+        .drama-copyright-page .failure-advice{position:absolute;inset:auto 0 0;display:flex;align-items:flex-start;gap:6px;padding:11px 13px;background:#201821a8;font-size:12px;line-height:1.5}
+        .drama-copyright-page .failure-advice svg{width:14px;height:14px;margin-top:2px;flex:none}
+        .drama-copyright-page .result-description p{margin:8px 0 0;color:#625c70;font-size:13px;line-height:1.6}
+        .drama-copyright-page .page-foot button{width:100%}
+      </style>
+      ${top('AI漫剧/短剧',true,button(icon('trash'),'delete-work','side danger','aria-label="删除作品"'))}
+      <div class="scroll"><div class="content">
+        <div class="failure-scene">
+          <div class="failure-message">${icon('broken')}<h2>生成失败</h2><p>这次未能生成作品</p></div>
+          <div class="failure-advice">${icon('spark')}<span>生成建议：${esc(advice)}</span></div>
+        </div>
+        <section class="result-description"><h3>漫剧/短剧标题</h3><p>破库房的秘密</p></section>
+        <section class="result-description"><h3>创意剧本</h3><p>${esc(script)}</p></section>
+      </div></div>
+      ${foot(button('修改后重试','recreate','primary'))}
+    </section>`;
+  }
   function staticPageInventory() {
     const saved={state,route,drafts,subscriptionFeature};
     const pages=[];
@@ -1631,6 +1659,7 @@
         route={page:id,...extra};
         pages.push({id,group,title,note,html:render(),...(id.startsWith('member-banner-')?{baseBanner:true,member:state.member}:{})});
       };
+      add('drama-copyright-failure','生成失败','漫剧生成失败 · 侵权','漫剧/短剧因侵权生成失败时，在失败封面底部的「生成建议」展示专项提示。',dramaCopyrightFailurePage);
       for(let step=0;step<4;step++)add('newcomer-'+step,'新人流程',`新人引导 ${step+1} · ${newcomerSlides[step].title}`,'自然量与非自然量共用引导；第2—4页支持返回。',newcomerPage,{step});
       add('subscribe','订阅与权益','自然量 / 端内 · 未开通会员','自然量新人最后一页沿用端内订阅页；首周¥9.9。',subscribe);
       for(const type of ['drama','novel','textvideo']){
