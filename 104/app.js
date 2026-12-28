@@ -80,6 +80,7 @@
   };
   const scenes = {
     review:['创作首页','使用已登录的会员账号体验。'],
+    'subscription-review':['订阅页','预览AI漫剧/短剧展示及更新后的权益详情。'],
     'rating-invite':['好评邀请','在生成完成页保存到相册，体验评分弹窗。'],
     'drama-landing':['漫剧创意 ID 承接','创作 Tab · 热门玩法下方展示爆款漫剧。'],
     'drama-editor':['短剧/漫剧创作页','填写剧本，设置风格与集数。'],
@@ -149,6 +150,10 @@
       ledger('会员赠送','+ 600 妙豆','周会员');ledger('妙豆充值','+ '+state.paid[0].amount.toLocaleString()+' 妙豆','妙豆包');
     }
     if(['organic','campaign'].includes(name)){state.onboardingSource=name;state.subscriptionOrigin={page:'home'};route={page:'onboarding',step:0};}
+    if(name==='subscription-review'){
+      subscriptionFeature='drama';
+      route={page:'subscribe'};
+    }
     if(name==='writer'){d.prompt='';route={page:'editor',type:'story'};draft('story').image=A('product.jpg');}
     if(name==='template') route={page:'detail',type:'portrait'};
     if(name==='insufficient'){state.gift=0;state.paid=[];}
@@ -382,7 +387,7 @@
     sales:{perk:'商品变视频',hero:'不会说也能带货，AI帮你生成讲解视频'},
     story:{perk:'好物融剧情',hero:'短剧+带货太香了，爆单大卖'},
     shop:{perk:'引流利器',hero:'上传门店照，轻松制作引流视频'},
-    drama:{perk:'脑洞变好戏',hero:'输入想法，生成短剧'},
+    drama:{name:'AI漫剧/短剧',perk:'剧本变剧集',hero:'输入剧本，生成漫剧或短剧'},
     novel:{perk:'小说变视频',hero:'把小说/故事轻松变成视频'},
     poster:{perk:'上新做海报',hero:'只需一句话，轻松做出商品海报'},
     detail:{perk:'卖点看得懂',hero:'上传商品图，自动生成详情页'},
@@ -401,7 +406,10 @@
     textvideo:'清晨的果园，阳光穿过枝叶，露珠挂在成熟的果实上。微风吹动绿叶，镜头缓缓推进，呈现清新自然的田园画面。'
   };
 
-  const subscriptionFeatures = ['sales','story','shop','drama','novel','poster','detail','fun','imgvideo','textvideo','dance','portrait','idphoto'].map(type=>({type,...typeMap[type],caption:subscriptionCopy[type].hero}));
+  const subscriptionFeatures = ['sales','story','shop','drama','novel','poster','detail','fun','imgvideo','textvideo','dance','portrait','idphoto'].map(type=>{
+    const copy=subscriptionCopy[type];
+    return {type,...typeMap[type],name:copy.name||typeMap[type].name,caption:copy.hero};
+  });
   const subscriptionPlans = {week:{name:'周会员',gift:600,days:7,original:88},year:{name:'年会员',gift:1800,days:365,original:298}};
   const selectedSubscription = () => state.member ? (state.memberPlan||'week') : 'week';
   const weekIntroPrice = 9.9;
@@ -415,7 +423,7 @@
   const subscriptionPerks = [
     {icon:'bag',kind:'gift'},
     {icon:'grid',title:'500+灵感模板',desc:'创作不断档'},
-    ...['sales','story','shop','drama','novel','poster','detail','fun','imgvideo','textvideo','dance','portrait','idphoto'].map(type=>({icon:typeMap[type].icon,title:typeMap[type].name,desc:subscriptionCopy[type].perk,hot:['sales','story','shop','drama','detail'].includes(type)})),
+    ...subscriptionFeatures.map(({type,icon,name})=>({icon,title:name,desc:subscriptionCopy[type].perk,hot:['sales','story','shop','drama','detail'].includes(type)})),
     {icon:'spark',title:'AI帮写',desc:'免费帮写'},
     {icon:'receipt',title:'专享充值资格',desc:'按需加购'}
   ];
@@ -1130,9 +1138,12 @@
   function showPurchasePending(){modal('购买确认中','<p>正在确认已支付的购买记录，确认完成后将发放会员权益和妙豆，请勿重复购买。</p>',[['重新查询（模拟确认成功）','purchase-query','primary']]);}
   function compareSubscription(){navigate('subscription-comparison');}
   function subscriptionComparisonPage(){
+    const creationRows=subscriptionFeatures.flatMap(({type,name})=>type==='drama'
+      ? [['AI短视频',false,true],[name,false,true]]
+      : [[name,false,true]]);
     const groups=[
       {title:'8项会员专属权益',rows:[['AI创作资格',false,true],['AI帮写',false,'不额外扣豆'],['会员赠送妙豆','无','按订阅套餐发放'],['妙豆充值',false,true],['高级模型',false,true],['本地下载',false,true],['高清画质',false,true],['优先制作',false,true]]},
-      {title:'13项核心创作功能',rows:subscriptionFeatures.map(f=>[f.name,false,true])},
+      {title:`${creationRows.length}项核心创作功能`,rows:creationRows},
       {title:'500+灵感与模板',rows:[['500+灵感模板','可浏览','可创作同款']]},
       {title:'作品管理',rows:[['查看历史作品',true,true],['本地下载保存',true,true],['作品保存期限','7天','7天']]}
     ];
@@ -1408,7 +1419,14 @@
     $('#drama-collection-review-note').hidden = page !== 'drama-collection';
     $('#drama-new-creation-review-note').hidden = page !== 'drama-new-creation';
     const showRates = page === 'rates';
-    $('#prototype-flow-details').hidden = showRating || showDrama || showRates || Boolean(directPreview);
+    const showSubscription = page === 'subscription-review';
+    $('#subscription-drama-review-note').hidden = !showSubscription;
+    $('#prototype-flow-details').hidden = showRating || showDrama || showRates || showSubscription || Boolean(directPreview);
+    if (showSubscription) {
+      postBase('rating-cancel');
+      seedScene(page);
+      return;
+    }
     if (showRates) {
       postBase('rating-cancel');
       navigate('rates');
@@ -1701,5 +1719,10 @@
     entry.classList.add('active');
     entry.setAttribute('aria-current','page');
     openIterationPage('drama-landing');
+  }else if(location.hash==='#subscription-review'){
+    const entry=$('[data-iteration-page="subscription-review"]');
+    entry.classList.add('active');
+    entry.setAttribute('aria-current','page');
+    openIterationPage('subscription-review');
   }else if(location.hash==='#subscribe')navigate('subscribe');
 })();
