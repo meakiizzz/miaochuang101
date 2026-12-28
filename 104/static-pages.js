@@ -22,7 +22,7 @@
     if(initialized)return;
     const pages=window.commercialDemo.staticPages();
     initialized=true;
-    host.innerHTML=`<header class="static-pages-header"><div><p>1.0.3 / PAGE INVENTORY</p><h1>新增页面与关键状态</h1><span>共 ${pages.length} 个静态预览 · 与当前交互原型共用页面样式</span></div><button data-review-view="prototype">返回交互原型</button></header><p class="static-pages-help">点击“放大查看”查看完整尺寸；预览内可滚动查看长页，按钮不执行操作。新人引导结束后，按来源进入对应订阅页。</p><nav class="static-page-filters" aria-label="页面分类">${['全部',...new Set(pages.map(p=>p.group))].map((g,i)=>`<button type="button" data-static-filter="${g}" aria-pressed="${i===0}">${g}</button>`).join('')}</nav><div class="static-page-grid"></div><dialog class="static-page-dialog"><header><strong></strong><button type="button" data-static-close aria-label="关闭放大预览">关闭 ×</button></header><div class="static-expanded-frame"></div></dialog>`;
+    host.innerHTML=`<header class="static-pages-header"><div><p>1.0.6</p><h1>静态需求新增</h1></div><button data-review-view="prototype">返回交互原型</button></header><p class="static-pages-help">点击“放大查看”查看完整尺寸；预览内可滚动查看长页，按钮不执行操作。</p><nav class="static-page-filters" aria-label="页面分类">${['全部',...new Set(pages.map(p=>p.group))].map((g,i)=>`<button type="button" data-static-filter="${g}" aria-pressed="${i===0}">${g}</button>`).join('')}</nav><div class="static-page-grid"></div><dialog class="static-page-dialog"><header><strong></strong><button type="button" data-static-close aria-label="关闭放大预览">关闭 ×</button></header><div class="static-expanded-frame"></div></dialog>`;
     const grid=host.querySelector('.static-page-grid');
     pages.forEach((page,index)=>{
       const card=document.createElement('article');card.className='static-page-card';card.dataset.group=page.group;
@@ -38,5 +38,6 @@
       if(event.target.closest('[data-static-close]'))dialog.close();
     });
     dialog.addEventListener('close',()=>dialog.querySelector('.static-expanded-frame').replaceChildren());
+    host.querySelector('[data-static-filter="生成失败"]')?.click();
   };
 })();
