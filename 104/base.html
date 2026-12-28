@@ -2572,7 +2572,7 @@ const trendingDramas = [
 ];
 const dramaPromptChoices=[{title:dramaEpisodeSeriesTitle,prompt:dramaEpisodePrompts[0]},...trendingDramas];
 function dramaEarningsHelpButton(){
- return '<button type="button" class="drama-earnings-help" data-act="drama-earnings-help" aria-label="预估收益说明" aria-haspopup="dialog"><span aria-hidden="true">?</span></button>';
+ return '<button type="button" class="drama-earnings-help" data-act="drama-earnings-help" aria-label="预估收益及热度说明" aria-haspopup="dialog"><span aria-hidden="true">?</span></button>';
 }
 function trendingDramasHTML(){
  return `<div class="trending-drama-list">${trendingDramas.map(item=>`
@@ -3211,7 +3211,7 @@ case'drama-episode-preset':
 case'custom-drama-episodes':return openCustomDramaEpisodes();
 case'confirm-drama-episodes':return confirmCustomDramaEpisodes();
 case'drama-earnings-help':
- dialog('预估收益说明','当前预估收益为行业经验估算，不代表平台真实收益，仅作参考。','我知道了',()=>el?.focus({preventScroll:true}));
+ dialog('预估收益及热度说明','当前预估收益及热度为行业经验估算，不代表平台真实收益，仅作参考。','我知道了',()=>el?.focus({preventScroll:true}));
  q('#aigc-sheet [data-act="close-sheet"]')?.remove();
  q('#aigc-sheet [data-act="confirm-dialog"]')?.focus({preventScroll:true});
  return;
