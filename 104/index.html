@@ -21,6 +21,7 @@
       <button type="button" data-iteration-page="drama-works" class="scene-button"><div><strong>我的-漫剧/短剧</strong><small>新增漫剧/短剧分类</small></div></button>
       <button type="button" data-iteration-page="drama-collection" class="scene-button"><div><strong>我的-漫剧/短剧-作品合集页</strong><small>查看分集与继续创作</small></div></button>
       <button type="button" data-iteration-page="drama-new-creation" class="scene-button"><div><strong>新建创作入口</strong><small>弹层新增 AI漫剧/短剧</small></div></button>
+      <button type="button" data-iteration-page="subscription-review" class="scene-button"><div><strong>订阅页</strong><small>AI漫剧/短剧展示与权益详情</small></div></button>
       <button type="button" data-iteration-page="rates" class="scene-button"><div><strong>妙豆消耗量</strong><small>查看各创作功能的妙豆用量</small></div></button>
       <button type="button" data-review-view="static-pages" class="scene-button"><div><strong>静态需求新增</strong><small>漫剧生成失败 · 侵权</small></div></button>
     </div>
@@ -138,6 +139,14 @@
             <li><b>新建创作弹层</b>　底部「＋」打开弹层，卡片顺序为「视频带货」「剧情带货」「AI漫剧/短剧」。新增入口放在最下方。</li>
           </ul>
         </section>
+        <section id="subscription-drama-review-note" class="flow-principle" aria-labelledby="subscription-drama-requirements-title" hidden>
+          <h2 id="subscription-drama-requirements-title">订阅页</h2>
+          <h3>修改项</h3>
+          <ul>
+            <li><b>创作效果展示与会员权益</b>　顶部展示标题、玩法标签及会员权益卡片中的「AI短剧」统一改为「AI漫剧/短剧」。</li>
+            <li><b>权益详情</b>　「AI短剧」改为「AI短视频」，在下一行新增「AI漫剧/短剧」。两项均为普通用户不支持、PRO 支持。核心创作功能从 13 项更新为 14 项。</li>
+          </ul>
+        </section>
         <div id="prototype-flow-details">
           <div class="flow-panel-top"><span class="live-dot"></span>当前状态</div>
           <div id="state-summary" class="state-summary"></div>
@@ -186,7 +195,7 @@
   </main>
   <script src="subscription-media.js"></script>
   <script src="creation-parameter-copy.js"></script>
-  <script src="app.js?v=drama-copyright-static106"></script>
+  <script src="app.js?v=subscription-drama106"></script>
   <script src="static-pages.js?v=drama-copyright-static106"></script>
   <script src="review-pages.js"></script>
 </body>
